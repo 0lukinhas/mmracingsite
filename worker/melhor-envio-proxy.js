@@ -45,7 +45,7 @@ const melhorEnvioWorker = {
           status: 'online',
           service: 'MM Racing / Malton 177 - Melhor Envio Gateway',
           configured: Boolean(env.MELHOR_ENVIO_TOKEN),
-          origin_cep: env.ORIGIN_POSTAL_CODE || '13255505',
+          origin_cep: env.ORIGIN_POSTAL_CODE || '88056300',
           environment: env.MELHOR_ENVIO_ENV || 'production',
         }),
         {
@@ -102,7 +102,7 @@ const melhorEnvioWorker = {
         );
       }
 
-      const originCep = (env.ORIGIN_POSTAL_CODE || '13255505').replace(/\D/g, '');
+      const originCep = (env.ORIGIN_POSTAL_CODE || '88056300').replace(/\D/g, '');
       const isSandbox = (env.MELHOR_ENVIO_ENV || '').toLowerCase() === 'sandbox';
       const melhorenvioBase = isSandbox
         ? 'https://sandbox.melhorenvio.com.br'
@@ -123,6 +123,7 @@ const melhorEnvioWorker = {
         to: {
           postal_code: cleanDestCep,
         },
+        services: '1,2', // Correios PAC e SEDEX
         package: packageDimensions,
         options: {
           receipt: false,
@@ -171,16 +172,20 @@ const melhorEnvioWorker = {
         );
       }
 
-      // Filtra apenas serviços disponíveis e sem erros
+      // Filtra apenas serviços dos Correios (PAC e SEDEX) sem erros
       const quotes = data
-        .filter((service) => !service.error && service.price)
+        .filter((service) => {
+          if (service.error || !service.price) return false;
+          const companyName = (service.company?.name || '').toLowerCase();
+          return companyName.includes('correios') || [1, 2, 17].includes(service.id);
+        })
         .map((service) => {
           const priceNumber = parseFloat(service.custom_price || service.price);
           const days = service.custom_delivery_time || service.delivery_time;
           return {
             id: service.id,
             name: service.name,
-            company: service.company ? service.company.name : 'Transportadora',
+            company: service.company ? service.company.name : 'Correios',
             picture: service.company ? service.company.picture : null,
             price: priceNumber,
             formatted_price: `R$ ${priceNumber.toFixed(2).replace('.', ',')}`,

@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const originCep = (process.env.ORIGIN_POSTAL_CODE || '13255505').replace(/\D/g, '');
+    const originCep = (process.env.ORIGIN_POSTAL_CODE || '88056300').replace(/\D/g, '');
     const isSandbox = (process.env.MELHOR_ENVIO_ENV || '').toLowerCase() === 'sandbox';
     const baseUrl = isSandbox
       ? 'https://sandbox.melhorenvio.com.br'
