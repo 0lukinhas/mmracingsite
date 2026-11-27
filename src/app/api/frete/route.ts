@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
     const payload = {
       from: { postal_code: originCep },
       to: { postal_code: cleanDestCep },
+      services: '1,2', // 1 = SEDEX, 2 = PAC (Correios)
       package: TSHIRT_PACKAGE,
       options: {
         receipt: false,
@@ -99,7 +100,12 @@ export async function POST(req: NextRequest) {
     }
 
     const quotes = (data as MelhorEnvioService[])
-      .filter((service) => !service.error && service.price)
+      .filter((service) => {
+        if (service.error || !service.price) return false;
+        const companyName = (service.company?.name || '').toLowerCase();
+        // Restringe exclusivamente para Correios (PAC e SEDEX)
+        return companyName.includes('correios') || [1, 2, 17].includes(service.id);
+      })
       .map((service) => {
         const price = parseFloat(String(service.custom_price || service.price));
         const days = service.custom_delivery_time || service.delivery_time || 0;
