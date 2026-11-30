@@ -137,6 +137,11 @@ export function atualizarPedido(
     });
 }
 
+/** Exclui o pedido de vez (exige a senha do painel). Retorna false se não existia. */
+export function excluirPedido(chave: string, codigo: string) {
+    return rpc<boolean>('mc177_excluir_pedido', { chave, p_codigo: codigo });
+}
+
 export function cpfValido(cpf: string) {
     const d = cpf.replace(/\D/g, '');
     if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;

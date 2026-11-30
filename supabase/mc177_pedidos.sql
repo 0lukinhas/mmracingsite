@@ -224,11 +224,26 @@ BEGIN
     WHERE codigo = p_codigo;
 END $$;
 
+-- Exclui um pedido de vez (testes, pedidos que não fecharam). O painel pede confirmação antes.
+CREATE OR REPLACE FUNCTION public.mc177_excluir_pedido(chave TEXT, p_codigo TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+    IF NOT public.mc177_chave_ok(chave) THEN
+        PERFORM pg_sleep(1.5);
+        RAISE EXCEPTION 'senha_invalida';
+    END IF;
+    DELETE FROM public.mc177_pedidos WHERE codigo = p_codigo;
+    RETURN FOUND;
+END $$;
+
 REVOKE ALL ON FUNCTION public.mc177_registrar_pedido(TEXT, TEXT, JSONB) FROM public;
 REVOKE ALL ON FUNCTION public.mc177_marcar_etapa(TEXT, TEXT, TEXT) FROM public;
 REVOKE ALL ON FUNCTION public.mc177_listar_pedidos(TEXT) FROM public;
 REVOKE ALL ON FUNCTION public.mc177_atualizar_pedido(TEXT, TEXT, TEXT, TEXT, TEXT) FROM public;
+REVOKE ALL ON FUNCTION public.mc177_excluir_pedido(TEXT, TEXT) FROM public;
 GRANT EXECUTE ON FUNCTION public.mc177_registrar_pedido(TEXT, TEXT, JSONB) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.mc177_marcar_etapa(TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.mc177_listar_pedidos(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.mc177_atualizar_pedido(TEXT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.mc177_excluir_pedido(TEXT, TEXT) TO anon, authenticated;

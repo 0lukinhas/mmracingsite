@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, RefreshCw, MessageCircle, Copy, Check, LogOut, Search, ChevronDown } from 'lucide-react';
-import { listarPedidos, atualizarPedido, type PedidoRegistro, type PedidoStatus } from '@/lib/mc177Pedidos';
+import { Loader2, RefreshCw, MessageCircle, Copy, Check, LogOut, Search, ChevronDown, Trash2, AlertTriangle } from 'lucide-react';
+import { listarPedidos, atualizarPedido, excluirPedido, type PedidoRegistro, type PedidoStatus } from '@/lib/mc177Pedidos';
 
 const LS_SENHA = 'mc177_painel_chave';
 
@@ -61,6 +61,8 @@ export default function PainelPedidosPage() {
     const [copiado, setCopiado] = useState<string | null>(null);
     const [atualizadoEm, setAtualizadoEm] = useState<Date | null>(null);
     const [obsEdit, setObsEdit] = useState<Record<string, string>>({});
+    const [paraExcluir, setParaExcluir] = useState<PedidoRegistro | null>(null);
+    const [excluindo, setExcluindo] = useState(false);
 
     const carregar = useCallback(async (chave: string) => {
         setLoading(true);
@@ -129,6 +131,21 @@ export default function PainelPedidosPage() {
         }
         if (status === 'cancelado' && !window.confirm(`Cancelar o pedido ${p.codigo} de ${p.nome}?`)) return;
         await salvar(p, status, { rastreio });
+    };
+
+    const confirmarExclusao = async () => {
+        if (!paraExcluir) return;
+        setExcluindo(true);
+        try {
+            await excluirPedido(senha, paraExcluir.codigo);
+            setAberto(null);
+            setParaExcluir(null);
+            await carregar(senha);
+        } catch {
+            alert('Não foi possível excluir o pedido. Tente novamente.');
+        } finally {
+            setExcluindo(false);
+        }
     };
 
     const copiar = (id: string, texto: string) => {
@@ -447,6 +464,16 @@ export default function PainelPedidosPage() {
                                                 </button>
                                             )}
                                         </div>
+
+                                        <button
+                                            type="button"
+                                            disabled={ocupado}
+                                            onClick={() => setParaExcluir(p)}
+                                            className="w-full mt-1 border border-red-900 text-red-400 bg-red-950/20 active:bg-red-950/50 text-xs font-black uppercase py-3 flex items-center justify-center gap-2 disabled:opacity-50"
+                                        >
+                                            <Trash2 size={14} />
+                                            Excluir pedido
+                                        </button>
                                     </div>
                                 )}
                             </div>
@@ -454,6 +481,60 @@ export default function PainelPedidosPage() {
                     })}
                 </div>
             </div>
+            {/* Pop-up de confirmação de exclusão */}
+            {paraExcluir && (
+                <div
+                    className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+                    onClick={(e) => { if (e.target === e.currentTarget && !excluindo) setParaExcluir(null); }}
+                >
+                    <div role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir" className="w-full max-w-sm bg-[#0b0b0b] border border-red-900 p-5">
+                        <div className="flex items-center gap-2 text-red-400">
+                            <Trash2 size={18} />
+                            <h2 id="titulo-excluir" className="text-base font-black uppercase tracking-wide">Excluir este pedido?</h2>
+                        </div>
+
+                        <div className="mt-3 bg-black border border-[#222] p-3 text-sm leading-snug">
+                            <div className="font-black text-white">{paraExcluir.nome}</div>
+                            <div className="text-gray-300">👕 {paraExcluir.resumo_itens} • {brl(paraExcluir.total)}</div>
+                            <div className="text-[11px] text-gray-500 mt-0.5">
+                                {paraExcluir.codigo} • {dataHora(paraExcluir.created_at)} • {STATUS_INFO[paraExcluir.status].label}
+                            </div>
+                        </div>
+
+                        {['pago', 'separando', 'enviado', 'entregue'].includes(paraExcluir.status) && (
+                            <div className="mt-3 p-2.5 border border-red-700 bg-red-950/50 text-red-300 text-xs font-bold flex gap-2">
+                                <AlertTriangle size={15} className="flex-shrink-0" />
+                                <span>Atenção: este pedido está marcado como {STATUS_INFO[paraExcluir.status].label.toUpperCase()}. Tem certeza que quer apagar?</span>
+                            </div>
+                        )}
+
+                        <p className="text-xs text-gray-400 mt-3">
+                            O pedido será apagado de vez e <strong className="text-white">não dá para desfazer</strong>.
+                        </p>
+
+                        <div className="grid grid-cols-2 gap-2 mt-4">
+                            <button
+                                type="button"
+                                autoFocus
+                                disabled={excluindo}
+                                onClick={() => setParaExcluir(null)}
+                                className="bg-[#161616] border border-[#333] text-white text-sm font-black uppercase py-3.5"
+                            >
+                                Voltar
+                            </button>
+                            <button
+                                type="button"
+                                disabled={excluindo}
+                                onClick={confirmarExclusao}
+                                className="bg-red-600 active:bg-red-700 text-white text-sm font-black uppercase py-3.5 flex items-center justify-center gap-2 disabled:opacity-60"
+                            >
+                                {excluindo && <Loader2 size={15} className="animate-spin" />}
+                                Sim, excluir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }
