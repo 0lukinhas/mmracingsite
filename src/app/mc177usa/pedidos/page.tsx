@@ -35,17 +35,20 @@ const fmtCep = (c: string) => c.replace(/(\d{5})(\d{3})/, '$1-$2');
 const fmtTel = (t: string) =>
     t.length === 11 ? t.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3') : t.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
 
+// Pedido lançado à mão pelo extrato do banco (só nome e valor, sem endereço)
+const ehManual = (p: PedidoRegistro) => p.origem === 'manual';
+
 function textoEtiqueta(p: PedidoRegistro) {
     return [
         `Pedido ${p.codigo} - Camisetas: ${p.resumo_itens}`,
         p.nome,
-        `CPF: ${fmtCpf(p.cpf)}`,
-        `Tel: ${fmtTel(p.telefone)}`,
-        `${p.rua}, ${p.numero}${p.complemento ? ` - ${p.complemento}` : ''}`,
-        `${p.bairro} - ${p.cidade}`,
-        `CEP: ${fmtCep(p.cep)}`,
-        `Frete: ${p.frete_servico} (${brl(p.frete_valor)})`,
-    ].join('\n');
+        p.cpf && `CPF: ${fmtCpf(p.cpf)}`,
+        p.telefone && `Tel: ${fmtTel(p.telefone)}`,
+        p.rua && `${p.rua}, ${p.numero}${p.complemento ? ` - ${p.complemento}` : ''}`,
+        (p.bairro || p.cidade) && [p.bairro, p.cidade].filter(Boolean).join(' - '),
+        p.cep && `CEP: ${fmtCep(p.cep)}`,
+        p.frete_servico ? `Frete: ${p.frete_servico} (${brl(p.frete_valor)})` : `Valor pago: ${brl(p.total)}`,
+    ].filter(Boolean).join('\n');
 }
 
 export default function PainelPedidosPage() {
@@ -364,8 +367,13 @@ export default function PainelPedidosPage() {
                                     </div>
                                     <div className="text-sm text-white font-bold mt-1.5">👕 {p.resumo_itens}</div>
                                     <div className="text-[11px] text-gray-500 mt-0.5">
-                                        {p.codigo} • {dataHora(p.created_at)} • {p.cidade}
+                                        {[p.codigo, dataHora(p.created_at), p.cidade].filter(Boolean).join(' • ')}
                                     </div>
+                                    {ehManual(p) ? (
+                                        <div className="mt-1.5 text-[11px] font-bold text-sky-400">
+                                            📒 Lançado pelo extrato do banco (Pix recebido)
+                                        </div>
+                                    ) : (
                                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[11px] font-bold">
                                         <span className={p.whatsapp_pedido_em ? 'text-emerald-500' : 'text-orange-400'}>
                                             {p.whatsapp_pedido_em ? '✓ Pedido no WhatsApp' : '⚠ Não enviou pedido no WhatsApp'}
@@ -374,6 +382,7 @@ export default function PainelPedidosPage() {
                                             {p.comprovante_em ? '✓ Disse que pagou' : '· Comprovante não enviado'}
                                         </span>
                                     </div>
+                                    )}
                                     <div className="flex justify-center mt-1 text-gray-600">
                                         <ChevronDown size={16} className={`transition-transform ${expandido ? 'rotate-180' : ''}`} />
                                     </div>
@@ -393,12 +402,18 @@ export default function PainelPedidosPage() {
                                             </button>
                                         )}
 
+                                        {!p.rua && (
+                                            <p className="text-[11px] text-orange-300 border border-orange-900/60 bg-orange-950/20 p-2.5 leading-snug">
+                                                Sem endereço cadastrado. Confira tamanho e endereço com o cliente no WhatsApp e anote na observação abaixo.
+                                            </p>
+                                        )}
+
                                         <pre className="text-xs text-gray-300 whitespace-pre-wrap font-mono bg-black border border-[#1a1a1a] p-3 leading-relaxed">
                                             {textoEtiqueta(p)}
                                             {p.rastreio ? `\nRastreio: ${p.rastreio}` : ''}
                                         </pre>
 
-                                        <div className="grid grid-cols-2 gap-2 text-xs font-black uppercase">
+                                        <div className={`grid ${p.telefone ? 'grid-cols-2' : 'grid-cols-1'} gap-2 text-xs font-black uppercase`}>
                                             <button
                                                 type="button"
                                                 onClick={() => copiar(p.codigo, textoEtiqueta(p))}
@@ -407,6 +422,7 @@ export default function PainelPedidosPage() {
                                                 {copiado === p.codigo ? <Check size={14} /> : <Copy size={14} />}
                                                 {copiado === p.codigo ? 'Copiado' : 'Copiar dados'}
                                             </button>
+                                            {p.telefone && (
                                             <a
                                                 href={waCliente}
                                                 target="_blank"
@@ -416,6 +432,7 @@ export default function PainelPedidosPage() {
                                                 <MessageCircle size={14} />
                                                 Chamar cliente
                                             </a>
+                                            )}
                                         </div>
 
                                         {/* Linha do tempo */}
