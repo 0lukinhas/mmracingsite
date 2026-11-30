@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS public.mc177_pedidos (
     total               NUMERIC(10, 2) NOT NULL,
 
     whatsapp_pedido_em  TIMESTAMPTZ,   -- cliente abriu o WhatsApp com o pedido
+    whatsapp_confirmado_em TIMESTAMPTZ, -- cliente confirmou no site que enviou a mensagem
     comprovante_em      TIMESTAMPTZ,   -- cliente clicou em "já paguei / enviar comprovante"
     pago_em             TIMESTAMPTZ,
     separando_em        TIMESTAMPTZ,
@@ -58,6 +59,8 @@ CREATE TABLE IF NOT EXISTS public.mc177_pedidos (
 ALTER TABLE public.mc177_pedidos DROP CONSTRAINT IF EXISTS mc177_pedidos_status_check;
 ALTER TABLE public.mc177_pedidos ADD CONSTRAINT mc177_pedidos_status_check
     CHECK (status IN ('aguardando_pagamento', 'pago', 'separando', 'enviado', 'entregue', 'cancelado'));
+
+ALTER TABLE public.mc177_pedidos ADD COLUMN IF NOT EXISTS whatsapp_confirmado_em TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_mc177_pedidos_created ON public.mc177_pedidos (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_mc177_pedidos_status  ON public.mc177_pedidos (status);
@@ -168,13 +171,14 @@ BEGIN
     RETURN p_codigo;
 END $$;
 
--- SITE: registra as etapas do cliente ('whatsapp' = enviou o pedido, 'comprovante' = já pagou)
+-- SITE: registra as etapas do cliente ('whatsapp' = abriu o WhatsApp, 'confirmou' = confirmou que enviou, 'comprovante' = já pagou)
 DROP FUNCTION IF EXISTS public.mc177_marcar_whatsapp(TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.mc177_marcar_etapa(p_codigo TEXT, p_token TEXT, p_etapa TEXT)
 RETURNS VOID
 LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
     UPDATE public.mc177_pedidos SET
         whatsapp_pedido_em = CASE WHEN p_etapa = 'whatsapp' THEN coalesce(whatsapp_pedido_em, now()) ELSE whatsapp_pedido_em END,
+        whatsapp_confirmado_em = CASE WHEN p_etapa = 'confirmou' THEN coalesce(whatsapp_confirmado_em, now()) ELSE whatsapp_confirmado_em END,
         comprovante_em     = CASE WHEN p_etapa = 'comprovante' THEN coalesce(comprovante_em, now()) ELSE comprovante_em END
      WHERE codigo = p_codigo AND token_edicao = p_token
 $$;

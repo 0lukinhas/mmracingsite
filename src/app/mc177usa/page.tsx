@@ -41,13 +41,13 @@ const SIZES = ["P", "M", "G", "GG", "G1", "G2", "G3"];
 const LS_CLIENTE = 'mc177_cliente_v1';
 const LS_PEDIDO = 'mc177_pedido_em_andamento_v2';
 
-type CheckoutStep = 'dados' | 'whatsapp' | 'pix';
+type CheckoutStep = 'dados' | 'whatsapp' | 'confirmar' | 'pix';
 
 // Pedido em andamento, salvo no aparelho para sobreviver a recarregamentos
 interface PedidoPendente {
     codigo: string;
     token: string;
-    etapa: 'whatsapp' | 'pix';
+    etapa: 'whatsapp' | 'confirmar' | 'pix';
     criadoEm: number;
     pedidoMsg: string;
     comprovanteEnviado?: boolean;
@@ -212,6 +212,10 @@ export default function MaltonUsaPage() {
                 if (parsed.snapshot && Date.now() - parsed.criadoEm < 3 * 24 * 60 * 60 * 1000 && !parsed.comprovanteEnviado) {
                     setPedido(parsed);
                     setShowBanner(true);
+                    // Pop-up ao voltar: retoma o pedido de onde parou (enviar WhatsApp / confirmar envio / Pix)
+                    setPixPayload(generatePixPayload({ key: PIX_CHAVE, name: "MALTON COIMBRA 177", city: "SAO PAULO", amount: parsed.snapshot.total, txid: "***" }));
+                    setCheckoutStep(parsed.etapa);
+                    setIsPixModalOpen(true);
                 } else {
                     localStorage.removeItem(LS_PEDIDO);
                 }
@@ -505,10 +509,40 @@ export default function MaltonUsaPage() {
     const handleEnviarPedidoWhats = () => {
         if (!pedido) return;
         marcarEtapa(pedido.codigo, pedido.token, 'whatsapp');
-        const atualizado: PedidoPendente = { ...pedido, etapa: 'pix' };
+        const atualizado: PedidoPendente = { ...pedido, etapa: 'confirmar' };
         setPedido(atualizado);
         persistPedido(atualizado);
         window.open(`https://wa.me/${WHATSAPP_RAW}?text=${encodeURIComponent(pedido.pedidoMsg)}`, '_blank');
+        // O Pix só é liberado depois que a pessoa confirmar que enviou a mensagem
+        setCheckoutStep('confirmar');
+        setIsPixModalOpen(true);
+        document.getElementById('pix-modal-scroll')?.scrollTo({ top: 0 });
+    };
+
+    useEffect(() => {
+        const onVoltar = () => {
+            if (document.visibilityState !== 'visible' || !pedido || pedido.comprovanteEnviado) return;
+            if (pedido.etapa === 'confirmar') {
+                setCheckoutStep('confirmar');
+                setShowBanner(false);
+                setIsPixModalOpen(true);
+            }
+        };
+        document.addEventListener('visibilitychange', onVoltar);
+        window.addEventListener('focus', onVoltar);
+        return () => {
+            document.removeEventListener('visibilitychange', onVoltar);
+            window.removeEventListener('focus', onVoltar);
+        };
+    }, [pedido]);
+
+    const handleConfirmouEnvio = () => {
+        if (!pedido) return;
+        marcarEtapa(pedido.codigo, pedido.token, 'confirmou');
+        const atualizado: PedidoPendente = { ...pedido, etapa: 'pix' };
+        setPedido(atualizado);
+        persistPedido(atualizado);
+        setPixPayload(buildPix(pedido.snapshot.total));
         setPixTimeLeft(15 * 60);
         setCheckoutStep('pix');
         document.getElementById('pix-modal-scroll')?.scrollTo({ top: 0 });
@@ -1274,7 +1308,7 @@ export default function MaltonUsaPage() {
                         onClick={continuarPedidoPendente}
                         className="w-full mt-2.5 bg-mm-orange hover:bg-mm-orange-hover text-black font-black uppercase text-xs tracking-wider py-3"
                     >
-                        {pedido.etapa === 'whatsapp' ? 'CONTINUAR PEDIDO ➔' : 'VER PIX / ENVIAR COMPROVANTE ➔'}
+                        {pedido.etapa === 'pix' ? 'VER PIX / ENVIAR COMPROVANTE ➔' : 'CONTINUAR PEDIDO ➔'}
                     </button>
                 </div>
             )}
@@ -1317,7 +1351,7 @@ export default function MaltonUsaPage() {
                                 ['whatsapp', '2. WhatsApp'],
                                 ['pix', '3. Pix'],
                             ] as [CheckoutStep, string][]).map(([step, label], idx) => {
-                                const ordem = ['dados', 'whatsapp', 'pix'].indexOf(checkoutStep);
+                                const ordem = ['dados', 'whatsapp', 'pix'].indexOf(checkoutStep === 'confirmar' ? 'whatsapp' : checkoutStep);
                                 const estado = idx < ordem ? 'feito' : idx === ordem ? 'atual' : 'futuro';
                                 return (
                                     <div
@@ -1538,12 +1572,46 @@ export default function MaltonUsaPage() {
                             </>
                         )}
 
+                        {/* ---------------- ETAPA 2b: CONFIRMAR ENVIO NO WHATSAPP ---------------- */}
+                        {checkoutStep === 'confirmar' && pedido && (
+                            <>
+                                <div className="border border-mm-orange bg-mm-orange/10 p-4 mb-4 text-center">
+                                    <MessageCircle size={28} className="mx-auto text-[#25D366] mb-2" />
+                                    <p className="text-base font-black text-white uppercase leading-snug">
+                                        Você enviou a mensagem do pedido no WhatsApp?
+                                    </p>
+                                    <p className="text-xs text-gray-300 mt-2 leading-snug">
+                                        Pedido <strong className="text-mm-orange">{pedido.codigo}</strong> • {pedido.snapshot.resumo} • {brl(pedido.snapshot.total)}.
+                                        O Malton só recebe o seu pedido quando você toca em <strong>enviar</strong> na conversa do WhatsApp.
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleConfirmouEnvio}
+                                    className="w-full bg-mm-orange hover:bg-mm-orange-hover text-black font-black uppercase text-sm tracking-wider py-4 px-4 flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(255,107,0,0.35)] transition-all cursor-pointer"
+                                >
+                                    <Check size={18} />
+                                    <span>SIM, JÁ ENVIEI — VER O PIX ➔</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleEnviarPedidoWhats}
+                                    className="w-full mt-2.5 bg-[#161616] hover:bg-[#1f1f1f] border border-[#25D366]/60 text-[#25D366] font-black uppercase text-xs tracking-wider py-3.5 px-4 flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <MessageCircle size={16} />
+                                    <span>NÃO, ABRIR O WHATSAPP DE NOVO</span>
+                                </button>
+                            </>
+                        )}
+
                         {/* ---------------- ETAPA 3: PIX ---------------- */}
                         {checkoutStep === 'pix' && pedido && (
                             <>
                                 <div className="border border-emerald-800/70 bg-emerald-950/30 p-3 mb-4 text-xs text-gray-300 leading-snug">
                                     <span className="text-emerald-400 font-black uppercase">✓ Pedido {pedido.codigo} enviado.</span>{' '}
                                     Agora faça o Pix de <strong className="text-white">{brl(pedido.snapshot.total)}</strong>.
+                                    Já pagou? Toque em <strong className="text-white">JÁ PAGUEI</strong> lá embaixo.
                                     <button
                                         type="button"
                                         onClick={handleEnviarPedidoWhats}

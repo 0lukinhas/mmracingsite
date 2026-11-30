@@ -172,7 +172,7 @@ export default function PainelPedidosPage() {
             .filter((t) => aSeparar[t])
             .map((t) => `${aSeparar[t]}x ${t}`)
             .join(' • ');
-        const semWhats = lista.filter((p) => p.status === 'aguardando_pagamento' && !p.whatsapp_pedido_em).length;
+        const semWhats = lista.filter((p) => p.status === 'aguardando_pagamento' && !p.whatsapp_confirmado_em && p.origem !== 'manual').length;
         return { contagem, recebido, camisetas, aSepararTxt, semWhats, total: lista.length };
     }, [pedidos]);
 
@@ -290,7 +290,7 @@ export default function PainelPedidosPage() {
 
                 {resumo.semWhats > 0 && (
                     <div className="mb-2 p-3 border border-mm-orange/60 bg-mm-orange/10 text-xs text-orange-200 leading-snug">
-                        <strong>{resumo.semWhats}</strong> pedido(s) aguardando Pix em que o cliente ainda <strong>não enviou o pedido no WhatsApp</strong>. Os dados estão aqui mesmo assim — confira o Pix no banco.
+                        <strong>{resumo.semWhats}</strong> pedido(s) aguardando Pix em que o cliente ainda <strong>não confirmou que enviou o pedido no WhatsApp</strong>. Os dados estão aqui mesmo assim — confira o Pix no banco.
                     </div>
                 )}
 
@@ -375,8 +375,12 @@ export default function PainelPedidosPage() {
                                         </div>
                                     ) : (
                                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[11px] font-bold">
-                                        <span className={p.whatsapp_pedido_em ? 'text-emerald-500' : 'text-orange-400'}>
-                                            {p.whatsapp_pedido_em ? '✓ Pedido no WhatsApp' : '⚠ Não enviou pedido no WhatsApp'}
+                                        <span className={p.whatsapp_confirmado_em ? 'text-emerald-500' : 'text-orange-400'}>
+                                            {p.whatsapp_confirmado_em
+                                                ? '✓ Confirmou que enviou no WhatsApp'
+                                                : p.whatsapp_pedido_em
+                                                    ? '⚠ Abriu o WhatsApp mas não confirmou o envio'
+                                                    : '⚠ Não abriu o WhatsApp'}
                                         </span>
                                         <span className={p.comprovante_em ? 'text-emerald-500' : 'text-gray-500'}>
                                             {p.comprovante_em ? '✓ Disse que pagou' : '· Comprovante não enviado'}

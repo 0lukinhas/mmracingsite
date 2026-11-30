@@ -41,6 +41,7 @@ export interface PedidoRegistro extends PedidoDados {
     valor_camisetas: number;
     total: number;
     whatsapp_pedido_em: string | null;
+    whatsapp_confirmado_em: string | null;
     comprovante_em: string | null;
     pago_em: string | null;
     separando_em: string | null;
@@ -109,8 +110,8 @@ export async function registrarPedido(codigo: string, token: string, dados: Pedi
     throw lastError;
 }
 
-/** Registra etapas do cliente: 'whatsapp' (enviou o pedido) ou 'comprovante' (já pagou). */
-export function marcarEtapa(codigo: string, token: string, etapa: 'whatsapp' | 'comprovante') {
+/** Registra etapas do cliente: 'whatsapp' (abriu o WhatsApp), 'confirmou' (confirmou que enviou) ou 'comprovante' (já pagou). */
+export function marcarEtapa(codigo: string, token: string, etapa: 'whatsapp' | 'confirmou' | 'comprovante') {
     return rpc<null>('mc177_marcar_etapa', { p_codigo: codigo, p_token: token, p_etapa: etapa }).catch(() => null);
 }
 

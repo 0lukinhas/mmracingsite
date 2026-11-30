@@ -789,6 +789,10 @@
     .mc177-whats-sub { font-size: 12px; color: #D1D5DB; margin: 6px 0 0; line-height: 1.45; }
     @media (max-width: 480px) { .form-input { font-size: 16px; } .cep-input { font-size: 16px; } }
 
+    .mc177-confirm-box { border: 1px solid var(--orange); background: rgba(255,107,0,0.1); padding: 16px; margin-bottom: 14px; text-align: center; }
+    .mc177-confirm-title { font-size: 15px; font-weight: 900; color: #fff; margin: 0; line-height: 1.3; }
+    .mc177-btn-reabrir { width: 100%; margin-top: 10px; background: #161616; border: 1px solid rgba(37,211,102,0.6); color: #25D366; font-family: inherit; font-weight: 900; font-size: 12px; letter-spacing: 0.06em; padding: 14px; cursor: pointer; }
+
     .mc177-banner { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 9000; background: #0b0b0b; border: 1px solid #25D366; padding: 14px; box-shadow: 0 0 30px rgba(0,0,0,0.9); max-width: 380px; margin-left: auto; }
     .mc177-banner p { font-size: 11px; color: #D1D5DB; line-height: 1.4; padding-right: 16px; margin: 0; }
     .mc177-banner p strong { color: var(--orange); }
@@ -1596,11 +1600,21 @@
         <p class="mc177-nota">O QR Code do Pix é liberado logo depois de enviar o pedido.</p>
       </div>
 
+      <!-- ETAPA 2b: CONFIRMAR ENVIO NO WHATSAPP -->
+      <div id="pix-step-confirmar" style="display: none;">
+        <div class="mc177-confirm-box">
+          <p class="mc177-confirm-title">VOCÊ ENVIOU A MENSAGEM DO PEDIDO NO WHATSAPP?</p>
+          <p class="mc177-whats-sub">Pedido <strong style="color: var(--orange)" class="js-pedido-codigo"></strong> • <span id="confirmar-resumo"></span>. O Malton só recebe o seu pedido quando você toca em <strong>enviar</strong> na conversa do WhatsApp.</p>
+        </div>
+        <button type="button" class="btn-gerar-pix" onclick="confirmouEnvio()">SIM, JÁ ENVIEI — VER O PIX ➔</button>
+        <button type="button" class="mc177-btn-reabrir" onclick="enviarPedidoWhats()">NÃO, ABRIR O WHATSAPP DE NOVO</button>
+      </div>
+
       <!-- ETAPA 3: PIX -->
       <div id="pix-step-pix" style="display: none;">
         <div class="mc177-ok">
           <div class="mc177-ok-title">✓ PEDIDO <span class="js-pedido-codigo"></span> ENVIADO</div>
-          <p class="mc177-ok-sub">Agora faça o Pix de <strong id="pix-total-txt" style="color:#fff"></strong>.</p>
+          <p class="mc177-ok-sub">Agora faça o Pix de <strong id="pix-total-txt" style="color:#fff"></strong>. Já pagou? Toque em <strong style="color:#fff">JÁ PAGUEI</strong> lá embaixo.</p>
           <button type="button" class="mc177-link" onclick="enviarPedidoWhats()">Não enviou? Abrir o WhatsApp de novo</button>
         </div>
 
@@ -2167,12 +2181,14 @@
     function mostrarEtapa(etapa) {
       document.getElementById('pix-step-dados').style.display = etapa === 'dados' ? 'block' : 'none';
       document.getElementById('pix-step-whats').style.display = etapa === 'whatsapp' ? 'block' : 'none';
+      document.getElementById('pix-step-confirmar').style.display = etapa === 'confirmar' ? 'block' : 'none';
+      if (etapa === 'confirmar' && pedido) document.getElementById('confirmar-resumo').textContent = pedido.snapshot.resumo + ' • ' + brl(pedido.snapshot.total);
       document.getElementById('pix-step-pix').style.display = etapa === 'pix' ? 'block' : 'none';
       var ordem = ['dados', 'whatsapp', 'pix'];
       var labels = ['Seus dados', 'WhatsApp', 'Pix'];
       ['step-ind-dados', 'step-ind-whats', 'step-ind-pix'].forEach(function(id, idx) {
         var el = document.getElementById(id);
-        var atual = ordem.indexOf(etapa);
+        var atual = ordem.indexOf(etapa === 'confirmar' ? 'whatsapp' : etapa);
         el.className = 'mc177-step' + (idx < atual ? ' done' : idx === atual ? ' active' : '');
         el.textContent = idx < atual ? '✓ ' + labels[idx] : (idx + 1) + '. ' + labels[idx];
       });
@@ -2357,11 +2373,34 @@
     function enviarPedidoWhats() {
       if (!pedido) return;
       marcarEtapa('whatsapp');
-      pedido.etapa = 'pix';
+      pedido.etapa = 'confirmar';
       persistPedido(pedido);
       window.open('https://wa.me/' + WHATSAPP_RAW + '?text=' + encodeURIComponent(pedido.pedidoMsg), '_blank');
+      // O Pix só é liberado depois que a pessoa confirmar que enviou a mensagem
+      preencherCodigo();
+      mostrarEtapa('confirmar');
+      abrirModal();
+    }
+
+    function confirmouEnvio() {
+      if (!pedido) return;
+      marcarEtapa('confirmou');
+      pedido.etapa = 'pix';
+      persistPedido(pedido);
       mostrarEtapa('pix');
     }
+
+    // Pop-up ao voltar para a aba (ex.: voltou do WhatsApp Web sem confirmar)
+    function aoVoltarParaAba() {
+      if (document.visibilityState !== 'visible' || !pedido || pedido.comprovanteEnviado) return;
+      if (pedido.etapa === 'confirmar') {
+        preencherCodigo();
+        mostrarEtapa('confirmar');
+        abrirModal();
+      }
+    }
+    document.addEventListener('visibilitychange', aoVoltarParaAba);
+    window.addEventListener('focus', aoVoltarParaAba);
 
     function enviarComprovante() {
       if (!pedido) return;
@@ -2389,6 +2428,8 @@
       if (modal) modal.style.display = 'none';
       document.body.style.overflow = '';
       if (pixTimerInterval) clearInterval(pixTimerInterval);
+      // Fechou com pedido em andamento? Deixa o aviso no canto para retomar
+      if (pedido && !pedido.comprovanteEnviado) document.getElementById('pedido-pendente-banner').style.display = 'block';
     }
 
     function handleOverlayClick(e) {
@@ -2461,8 +2502,9 @@
             pedido = pend;
             document.getElementById('banner-codigo').textContent = pend.codigo;
             document.getElementById('banner-resumo').textContent = pend.snapshot.resumo + ' • ' + brl(pend.snapshot.total);
-            document.getElementById('banner-btn').textContent = pend.etapa === 'whatsapp' ? 'CONTINUAR PEDIDO ➔' : 'VER PIX / ENVIAR COMPROVANTE ➔';
-            document.getElementById('pedido-pendente-banner').style.display = 'block';
+            document.getElementById('banner-btn').textContent = pend.etapa === 'pix' ? 'VER PIX / ENVIAR COMPROVANTE ➔' : 'CONTINUAR PEDIDO ➔';
+            // Pop-up ao voltar ao site: retoma o pedido de onde parou (enviar WhatsApp / confirmar envio / Pix)
+            continuarPedidoPendente();
           } else {
             localStorage.removeItem(LS_PEDIDO);
           }
