@@ -61,11 +61,19 @@ export async function POST(req: NextRequest) {
       ? 'https://sandbox.melhorenvio.com.br'
       : 'https://melhorenvio.com.br';
 
+    // Pacote cresce com a quantidade de camisetas (dobradas uma sobre a outra)
+    const quantity = Math.min(Math.max(parseInt(String(body.quantity ?? 1), 10) || 1, 1), 30);
+    const pkg = {
+      ...TSHIRT_PACKAGE,
+      height: Math.min(TSHIRT_PACKAGE.height * quantity, 60),
+      weight: Number((TSHIRT_PACKAGE.weight * quantity).toFixed(2)),
+    };
+
     const payload = {
       from: { postal_code: originCep },
       to: { postal_code: cleanDestCep },
       services: '1,2', // 1 = SEDEX, 2 = PAC (Correios)
-      package: TSHIRT_PACKAGE,
+      package: pkg,
       options: {
         receipt: false,
         own_hand: false,
@@ -127,6 +135,7 @@ export async function POST(req: NextRequest) {
         success: true,
         destination_cep: cleanDestCep,
         origin_cep: originCep,
+        quantity,
         quotes,
       },
       {
@@ -147,11 +156,12 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const cep = searchParams.get('cep') || searchParams.get('postal_code') || '';
+  const quantity = searchParams.get('quantity') || '1';
   // Reutiliza o POST mockando o body
   return POST(
     new NextRequest(req.url, {
       method: 'POST',
-      body: JSON.stringify({ postal_code: cep }),
+      body: JSON.stringify({ postal_code: cep, quantity }),
     })
   );
 }

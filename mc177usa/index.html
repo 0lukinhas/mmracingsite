@@ -759,6 +759,42 @@
       background: #0d0d0d;
     }
 
+    /* Feed de pedidos / etapas do checkout */
+    .mc177-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+    .mc177-step { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; padding: 6px 4px; border: 1px solid #222; color: #555; }
+    .mc177-step.active { border-color: var(--orange); color: var(--orange); background: rgba(255,107,0,0.1); }
+    .mc177-step.done { border-color: #047857; color: #34D399; background: rgba(6,78,59,0.35); }
+    .form-input.invalid { border-color: #DC2626; }
+    .mc177-erro { margin: -6px 0 12px; padding: 10px; background: rgba(69,10,10,0.5); border: 1px solid #7F1D1D; color: #F87171; font-size: 11px; line-height: 1.4; }
+    .btn-gerar-pix { width: 100%; background: var(--orange); color: #000; border: none; font-family: inherit; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; padding: 16px; cursor: pointer; box-shadow: 0 0 25px rgba(255,107,0,0.35); }
+    .btn-gerar-pix:disabled { opacity: 0.6; cursor: wait; }
+    .mc177-nota { font-size: 10px; color: #666; text-align: center; margin-top: 8px; }
+    .mc177-ok { border: 1px solid rgba(4,120,87,0.7); background: rgba(6,78,59,0.3); padding: 12px 14px; margin-bottom: 16px; }
+    .mc177-ok-title { color: #34D399; font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
+    .mc177-ok-sub { font-size: 11px; color: #D1D5DB; margin-top: 6px; line-height: 1.4; }
+    .mc177-link { background: none; border: none; color: #9CA3AF; text-decoration: underline; font-size: 10px; padding: 0; margin-top: 4px; cursor: pointer; font-family: inherit; }
+    .size-btn { position: relative; }
+    .size-btn .qtd-badge { position: absolute; top: -8px; right: -8px; background: #fff; color: #000; font-size: 9px; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .mc177-size-erro { color: #F87171; font-size: 11px; margin: -6px 0 10px; }
+    .sizes-grid.erro { outline: 1px solid #DC2626; outline-offset: 4px; }
+    .mc177-itens { border: 1px solid #222; background: #080808; margin: 0 0 14px; }
+    .mc177-item-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-top: 1px solid #1a1a1a; font-size: 12px; color: #D1D5DB; }
+    .mc177-item-row:first-child { border-top: none; }
+    .mc177-item-row strong { color: #fff; }
+    .mc177-stepper { display: flex; align-items: center; gap: 4px; }
+    .mc177-stepper button { width: 36px; height: 36px; background: #161616; border: 1px solid #333; color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; font-family: inherit; }
+    .mc177-stepper span { width: 32px; text-align: center; font-weight: 900; color: #fff; font-size: 14px; }
+    .mc177-whats-box { border: 1px solid rgba(37,211,102,0.5); background: rgba(37,211,102,0.05); padding: 14px; margin-bottom: 14px; }
+    .mc177-whats-title { font-size: 13px; font-weight: 900; color: #fff; margin: 0; line-height: 1.3; }
+    .mc177-whats-sub { font-size: 12px; color: #D1D5DB; margin: 6px 0 0; line-height: 1.45; }
+    @media (max-width: 480px) { .form-input { font-size: 16px; } .cep-input { font-size: 16px; } }
+
+    .mc177-banner { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 9000; background: #0b0b0b; border: 1px solid #25D366; padding: 14px; box-shadow: 0 0 30px rgba(0,0,0,0.9); max-width: 380px; margin-left: auto; }
+    .mc177-banner p { font-size: 11px; color: #D1D5DB; line-height: 1.4; padding-right: 16px; margin: 0; }
+    .mc177-banner p strong { color: var(--orange); }
+    .mc177-banner > button:last-child { width: 100%; margin-top: 10px; background: var(--orange); color: #000; border: none; font-family: inherit; font-weight: 900; font-size: 11px; letter-spacing: 0.06em; padding: 10px; cursor: pointer; }
+    .mc177-banner-close { position: absolute; top: 6px; right: 8px; background: none; border: none; color: #777; cursor: pointer; font-size: 12px; }
+
     /* Modal de Checkout Pix */
     .pix-modal-overlay {
       position: fixed;
@@ -1296,16 +1332,18 @@
           </div>
 
           <!-- Tamanhos -->
-          <span class="size-title">Tamanhos Disponíveis:</span>
-          <div class="sizes-grid">
-            <div class="size-btn" onclick="selectSize(this)">P</div>
-            <div class="size-btn" onclick="selectSize(this)">M</div>
-            <div class="size-btn active" onclick="selectSize(this)">G</div>
-            <div class="size-btn" onclick="selectSize(this)">GG</div>
-            <div class="size-btn" onclick="selectSize(this)">G1</div>
-            <div class="size-btn" onclick="selectSize(this)">G2</div>
-            <div class="size-btn" onclick="selectSize(this)">G3</div>
+          <span class="size-title" id="seletor-tamanhos">Escolha o(s) tamanho(s): <span style="font-weight:400;color:#666;text-transform:none;letter-spacing:0;">pode escolher mais de um</span></span>
+          <div class="sizes-grid" id="sizes-grid">
+            <div class="size-btn" onclick="toggleSize('P')" data-size="P">P</div>
+            <div class="size-btn" onclick="toggleSize('M')" data-size="M">M</div>
+            <div class="size-btn" onclick="toggleSize('G')" data-size="G">G</div>
+            <div class="size-btn" onclick="toggleSize('GG')" data-size="GG">GG</div>
+            <div class="size-btn" onclick="toggleSize('G1')" data-size="G1">G1</div>
+            <div class="size-btn" onclick="toggleSize('G2')" data-size="G2">G2</div>
+            <div class="size-btn" onclick="toggleSize('G3')" data-size="G3">G3</div>
           </div>
+          <p id="size-erro" class="mc177-size-erro" style="display: none;">Escolha pelo menos um tamanho para continuar.</p>
+          <div id="itens-lista" class="mc177-itens" style="display: none;"></div>
           <p style="font-size: 10px; color: #666; margin-bottom: 16px;">
             *Camiseta unissex 100% algodão de alta gramatura com corte streetwear premium.
           </p>
@@ -1363,8 +1401,8 @@
           <!-- Resumo Financeiro do Pedido -->
           <div class="order-summary-box">
             <div class="summary-line">
-              <span>Camiseta Oficial 177:</span>
-              <span>R$ 99,90</span>
+              <span id="summary-itens-label">Camiseta Oficial 177 (escolha o tamanho):</span>
+              <span id="summary-itens-val">R$ 99,90</span>
             </div>
             <div class="summary-line">
               <span>Frete (<span id="selected-service-name">Calcule o CEP acima</span>):</span>
@@ -1385,11 +1423,11 @@
           </ul>
 
           <!-- Botão Principal: Pagar com Pix -->
-          <button type="button" class="btn-buy-pix" onclick="openPixModal()">
+          <button type="button" class="btn-buy-pix" onclick="comprarAgora()">
             <svg width="18" height="18" viewBox="0 0 512 512" fill="currentColor">
               <path d="M400.9 237.1l-75.7-75.7 60.1-60.1c11.9-11.9 11.9-31.2 0-43.1L353.9 26.8c-11.9-11.9-31.2-11.9-43.1 0L250.7 86.9 190.6 26.8c-11.9-11.9-31.2-11.9-43.1 0L116.1 58.2c-11.9 11.9-11.9 31.2 0 43.1l60.1 60.1-75.7 75.7c-26.6 26.6-26.6 69.8 0 96.4l75.7 75.7-60.1 60.1c-11.9 11.9-11.9 31.2 0 43.1l31.4 31.4c11.9 11.9 31.2 11.9 43.1 0l60.1-60.1 60.1 60.1c11.9 11.9 31.2 11.9 43.1 0l31.4-31.4c11.9-11.9 11.9-31.2 0-43.1l-60.1-60.1 75.7-75.7c26.6-26.6 26.6-69.8 0-96.4zm-145 137.9L161.8 281l94.1-94 94.1 94-94.1 94z"/>
             </svg>
-            PAGAR COM PIX (<span id="btn-pix-total">R$ 99,90</span>) ➔
+            COMPRAR AGORA<span id="btn-pix-total"></span> ➔
           </button>
 
           <!-- Botão WhatsApp -->
@@ -1466,29 +1504,34 @@
         <svg width="20" height="20" viewBox="0 0 512 512" fill="currentColor" style="color: var(--orange)">
           <path d="M400.9 237.1l-75.7-75.7 60.1-60.1c11.9-11.9 11.9-31.2 0-43.1L353.9 26.8c-11.9-11.9-31.2-11.9-43.1 0L250.7 86.9 190.6 26.8c-11.9-11.9-31.2-11.9-43.1 0L116.1 58.2c-11.9 11.9-11.9 31.2 0 43.1l60.1 60.1-75.7 75.7c-26.6 26.6-26.6 69.8 0 96.4l75.7 75.7-60.1 60.1c-11.9 11.9-11.9 31.2 0 43.1l31.4 31.4c11.9 11.9 31.2 11.9 43.1 0l60.1-60.1 60.1 60.1c11.9 11.9 31.2 11.9 43.1 0l31.4-31.4c11.9-11.9 11.9-31.2 0-43.1l-60.1-60.1 75.7-75.7c26.6-26.6 26.6-69.8 0-96.4zm-145 137.9L161.8 281l94.1-94 94.1 94-94.1 94z"/>
         </svg>
-        PAGAMENTO PIX // CAMISETA USA TOUR
+        PEDIDO // CAMISETA USA TOUR 2027
       </div>
-      <p class="modal-sub">
-        Camiseta Oficial Malton Coimbra 177 • Tamanho: <strong id="modal-shirt-size" style="color: var(--orange)">G</strong>
-      </p>
+      <p class="modal-sub" id="modal-sub"></p>
 
-      <!-- Formulário com dados de entrega -->
+      <div class="mc177-steps">
+        <div id="step-ind-dados" class="mc177-step active">1. Seus dados</div>
+        <div id="step-ind-whats" class="mc177-step">2. WhatsApp</div>
+        <div id="step-ind-pix" class="mc177-step">3. Pix</div>
+      </div>
+
+      <!-- ETAPA 1: DADOS -->
+      <div id="pix-step-dados">
       <div class="checkout-form-section">
-        <span class="form-sec-title">1. DADOS PARA ENVIO DA CAMISETA (OBRIGATÓRIO)</span>
-        
+        <span class="form-sec-title">DADOS PARA ENVIO DA CAMISETA</span>
+
         <div class="form-group">
           <label class="form-label" for="cust-name">Nome Completo *</label>
-          <input type="text" id="cust-name" class="form-input" placeholder="Seu nome completo" required />
+          <input type="text" id="cust-name" class="form-input" placeholder="Seu nome completo" autocomplete="name" />
         </div>
 
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label" for="cust-cpf">CPF (Exigido pelo Melhor Envio) *</label>
-            <input type="text" id="cust-cpf" class="form-input" placeholder="000.000.000-00" maxlength="14" oninput="formatCpfInput(this)" required />
+            <label class="form-label" for="cust-cpf">CPF (para a etiqueta) *</label>
+            <input type="text" id="cust-cpf" class="form-input" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" oninput="formatCpfInput(this)" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="cust-phone">WhatsApp para Rastreio *</label>
-            <input type="text" id="cust-phone" class="form-input" placeholder="(11) 90000-0000" maxlength="15" oninput="formatPhoneInput(this)" required />
+            <label class="form-label" for="cust-phone">Seu WhatsApp *</label>
+            <input type="tel" id="cust-phone" class="form-input" placeholder="(11) 90000-0000" maxlength="15" autocomplete="tel" oninput="formatPhoneInput(this)" />
           </div>
         </div>
 
@@ -1517,70 +1560,95 @@
         <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label" for="cust-city">Cidade / UF *</label>
-            <input type="text" id="cust-city" class="form-input" placeholder="Cidade - UF" readonly style="opacity: 0.8;" />
+            <input type="text" id="cust-city" class="form-input" placeholder="Cidade - UF" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="cust-cep">CEP de Destino *</label>
+            <label class="form-label" for="cust-cep">CEP de Destino</label>
             <input type="text" id="cust-cep" class="form-input" placeholder="00000-000" readonly style="opacity: 0.8;" />
           </div>
         </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="cust-payer">Nome de quem vai pagar o Pix (se for outra pessoa)</label>
+          <input type="text" id="cust-payer" class="form-input" placeholder="Deixe em branco se for você mesmo" />
+        </div>
       </div>
 
-      <!-- Área de Pagamento Pix -->
-      <div class="checkout-form-section" style="margin-bottom: 0;">
-        <span class="form-sec-title">2. PAGAMENTO VIA QR CODE OU CHAVE PIX</span>
+      <div id="pedido-erro" class="mc177-erro" style="display: none;"></div>
 
-        <!-- Card Chave Pix Direta (CPF) -->
-        <div style="background: #111; border: 1px solid #222; padding: 10px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; text-align: left;">
-          <div>
-            <span style="font-size: 10px; color: #9CA3AF; text-transform: uppercase; font-weight: bold; display: block;">
-              Chave Pix (CPF Oficial):
-            </span>
-            <span style="font-size: 13px; font-weight: bold; color: #FFF; font-family: monospace;">
-              09144976933
-            </span>
-          </div>
-          <button type="button" onclick="copyChavePix()" id="btn-copy-chave" style="padding: 6px 12px; font-size: 11px; font-weight: bold; background: #1e1e1e; color: #E5E7EB; border: 1px solid #444; cursor: pointer; text-transform: uppercase;">
-            Copiar Chave
-          </button>
+      <button type="button" id="btn-salvar-dados" class="btn-gerar-pix" onclick="salvarDadosPedido()">CONTINUAR ➔</button>
+      </div>
+
+      <!-- ETAPA 2: PEDIDO NO WHATSAPP (OBRIGATÓRIO) -->
+      <div id="pix-step-whats" style="display: none;">
+        <div class="checkout-form-section">
+          <div class="mc177-ok-title">✓ PEDIDO <span class="js-pedido-codigo"></span> REGISTRADO</div>
+          <div id="pedido-resumo-whats" class="mc177-ok-sub"></div>
+          <button type="button" class="mc177-link" onclick="mostrarEtapa('dados')">Corrigir dados</button>
+        </div>
+        <div class="mc177-whats-box">
+          <p class="mc177-whats-title">ENVIE SEU PEDIDO PARA O MALTON NO WHATSAPP</p>
+          <p class="mc177-whats-sub">Etapa obrigatória: a mensagem já vai pronta com todos os seus dados. É só tocar em <strong>enviar</strong> no WhatsApp e voltar aqui para pagar o Pix.</p>
+        </div>
+        <button type="button" class="btn-confirm-wa-pix" onclick="enviarPedidoWhats()">
+          ENVIAR PEDIDO NO WHATSAPP ➔
+        </button>
+        <p class="mc177-nota">O QR Code do Pix é liberado logo depois de enviar o pedido.</p>
+      </div>
+
+      <!-- ETAPA 3: PIX -->
+      <div id="pix-step-pix" style="display: none;">
+        <div class="mc177-ok">
+          <div class="mc177-ok-title">✓ PEDIDO <span class="js-pedido-codigo"></span> ENVIADO</div>
+          <p class="mc177-ok-sub">Agora faça o Pix de <strong id="pix-total-txt" style="color:#fff"></strong>.</p>
+          <button type="button" class="mc177-link" onclick="enviarPedidoWhats()">Não enviou? Abrir o WhatsApp de novo</button>
         </div>
 
-        <div class="pix-qr-container">
-          <img id="pix-qr-img" class="pix-qr-img" src="" alt="QR Code Pix" />
-          
-          <div style="font-size: 13px; font-weight: 900; color: #FFF; margin-bottom: 4px;">
-            VALOR TOTAL: <span id="modal-total-val" style="color: var(--orange)">R$ 99,90</span>
-          </div>
-          <p style="font-size: 10px; color: #777;">
-            (Camiseta R$ 99,90 + Frete <span id="modal-service-val"></span>)
-          </p>
-
-          <div class="pix-copia-cola-group">
-            <input type="text" id="pix-copia-cola" class="pix-copia-cola-input" readonly value="" />
-            <button type="button" id="btn-copy-pix" class="btn-copy-pix" onclick="copyPixCode()">
-              COPIAR CÓDIGO
-            </button>
-          </div>
-
-          <div class="pix-timer-row">
-            <span>Tempo restante para pagar:</span>
-            <span id="pix-timer" class="pix-timer-val">14:59</span>
+        <div class="checkout-form-section" style="margin-bottom: 0;">
+          <span class="form-sec-title">PAGAMENTO VIA QR CODE OU PIX COPIA E COLA</span>
+          <div class="pix-qr-container">
+            <img id="pix-qr-img" class="pix-qr-img" src="" alt="QR Code Pix" />
+            <div style="font-size: 15px; font-weight: 900; color: #FFF; margin-bottom: 8px;">
+              TOTAL: <span id="modal-total-val" style="color: var(--orange)"></span>
+            </div>
+            <div class="pix-copia-cola-group">
+              <input type="text" id="pix-copia-cola" class="pix-copia-cola-input" readonly value="" />
+              <button type="button" id="btn-copy-pix" class="btn-copy-pix" onclick="copyPixCode()">COPIAR CÓDIGO</button>
+            </div>
+            <div style="background: #111; border: 1px solid #222; padding: 10px 12px; margin: 10px 0; display: flex; align-items: center; justify-content: space-between; text-align: left;">
+              <div>
+                <span style="font-size: 10px; color: #9CA3AF; text-transform: uppercase; font-weight: bold; display: block;">Ou use a chave Pix (CPF):</span>
+                <span style="font-size: 14px; font-weight: bold; color: #FFF; font-family: monospace;">09144976933</span>
+              </div>
+              <button type="button" onclick="copyChavePix()" id="btn-copy-chave" style="padding: 8px 12px; font-size: 11px; font-weight: bold; background: #1e1e1e; color: #E5E7EB; border: 1px solid #444; cursor: pointer; text-transform: uppercase;">Copiar Chave</button>
+            </div>
+            <div class="pix-timer-row">
+              <span>Pague em até:</span>
+              <span id="pix-timer" class="pix-timer-val">15:00</span>
+            </div>
           </div>
         </div>
 
-        <button type="button" class="btn-confirm-wa-pix" onclick="sendPixWhatsAppProof()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.97.54 1.83.82 2.796.82 3.183 0 5.768-2.587 5.769-5.766.001-3.182-2.585-5.77-5.769-5.772zm3.39 8.19c-.145.408-.847.784-1.183.834-.336.05-.77.07-2.227-.53-1.865-.769-3.055-2.673-3.149-2.798-.093-.125-.758-1.009-.758-1.926 0-.916.48-1.367.652-1.554.172-.187.375-.234.5-.234.125 0 .25.002.359.007.116.005.27-.044.423.323.156.376.536 1.309.584 1.405.048.096.08.209.016.335-.064.126-.096.205-.192.316-.096.112-.202.25-.289.336-.096.096-.197.201-.085.393.112.193.498.823 1.069 1.332.736.655 1.357.859 1.55.955.192.096.305.08.417-.048.112-.128.48-.56.608-.752.128-.193.256-.16.432-.096.176.064 1.119.528 1.311.624.192.096.32.144.368.224.048.08.048.464-.097.872z"/>
-          </svg>
-          ENVIAR COMPROVANTE NO WHATSAPP ➔
+        <button type="button" class="btn-confirm-wa-pix" onclick="enviarComprovante()">
+          JÁ PAGUEI — ENVIAR COMPROVANTE ➔
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Aviso de pedido em andamento (ex.: voltou do WhatsApp/banco e a página recarregou) -->
+  <div id="pedido-pendente-banner" class="mc177-banner" style="display: none;">
+    <button type="button" class="mc177-banner-close" onclick="fecharBannerPendente()" aria-label="Fechar aviso">✕</button>
+    <p>Você tem o pedido <strong id="banner-codigo"></strong> em andamento (<span id="banner-resumo"></span>).</p>
+    <button type="button" id="banner-btn" onclick="continuarPedidoPendente()">CONTINUAR PEDIDO ➔</button>
+  </div>
+
   <script>
     // --- ESTADO DA COMPRA ---
-    var currentSize = 'G';
+    var itens = {}; // { G: 2, M: 1 }
+    var quotedCep = '';
+    var quotedQty = 0;
+    var requoteTimer = null;
     var shirtPrice = 99.90;
     var selectedShipping = null;
     var customerLocation = null;
@@ -1633,16 +1701,72 @@
       }
     }
 
-    // --- SELEÇÃO DE TAMANHO ---
-    function selectSize(btn) {
-      var buttons = document.querySelectorAll('.size-btn');
-      buttons.forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      currentSize = btn.textContent.trim();
-      
-      var modalSize = document.getElementById('modal-shirt-size');
-      if (modalSize) modalSize.textContent = currentSize;
-      
+    // --- TAMANHOS E QUANTIDADES ---
+    var TAMANHOS = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
+
+    function itensLista() {
+      return TAMANHOS.filter(function(t) { return (itens[t] || 0) > 0; }).map(function(t) { return { tamanho: t, qtd: itens[t] }; });
+    }
+    function totalQty() {
+      return itensLista().reduce(function(acc, i) { return acc + i.qtd; }, 0);
+    }
+    function resumoItens() {
+      return itensLista().map(function(i) { return i.qtd + 'x ' + i.tamanho; }).join(', ');
+    }
+
+    function toggleSize(size) {
+      if (itens[size]) delete itens[size];
+      else itens[size] = 1;
+      onItensChange();
+    }
+
+    function changeQty(size, delta) {
+      var n = Math.min(Math.max((itens[size] || 0) + delta, 0), 20);
+      if (n === 0) delete itens[size];
+      else itens[size] = n;
+      onItensChange();
+    }
+
+    function onItensChange() {
+      document.getElementById('size-erro').style.display = 'none';
+      document.getElementById('sizes-grid').classList.remove('erro');
+      renderItens();
+      // Recalcula o frete sozinho quando a quantidade muda
+      var qty = Math.max(totalQty(), 1);
+      if (quotedCep && qty !== quotedQty) {
+        if (requoteTimer) clearTimeout(requoteTimer);
+        requoteTimer = setTimeout(function() {
+          var preferId = selectedShipping ? selectedShipping.id : null;
+          var loadingBox = document.getElementById('shipping-loading');
+          loadingBox.style.display = 'flex';
+          cotarFrete(quotedCep, qty).then(function(quotes) {
+            quotedQty = qty;
+            renderShippingOptions(quotes, preferId);
+          }).catch(function() {}).then(function() { loadingBox.style.display = 'none'; });
+        }, 500);
+      }
+    }
+
+    function renderItens() {
+      var tiles = document.querySelectorAll('#sizes-grid .size-btn');
+      for (var i = 0; i < tiles.length; i++) {
+        var t = tiles[i].getAttribute('data-size');
+        var q = itens[t] || 0;
+        tiles[i].classList.toggle('active', q > 0);
+        tiles[i].innerHTML = t + (q > 1 ? '<span class="qtd-badge">' + q + '</span>' : '');
+      }
+      var box = document.getElementById('itens-lista');
+      var lista = itensLista();
+      box.style.display = lista.length ? 'block' : 'none';
+      box.innerHTML = lista.map(function(i) {
+        return '<div class="mc177-item-row"><span>Tamanho <strong>' + i.tamanho + '</strong></span>' +
+          '<div class="mc177-stepper">' +
+            '<button type="button" onclick="changeQty(\'' + i.tamanho + '\', -1)" aria-label="Diminuir ' + i.tamanho + '">−</button>' +
+            '<span>' + i.qtd + '</span>' +
+            '<button type="button" onclick="changeQty(\'' + i.tamanho + '\', 1)" aria-label="Aumentar ' + i.tamanho + '">+</button>' +
+          '</div></div>';
+      }).join('');
+      updateOrderSummary();
       updateWhatsAppLink();
     }
 
@@ -1735,31 +1859,11 @@
           console.warn('ViaCEP offline, prosseguindo com cotação', e);
         }
 
-        // 2. Consulta API do Melhor Envio
-        var quotes = null;
-        if (MELHOR_ENVIO_ENDPOINT) {
-          try {
-            var res = await fetch(MELHOR_ENVIO_ENDPOINT, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ postal_code: cleanCep, quantity: 1 })
-            });
-            if (res.ok) {
-              var data = await res.json();
-              if (data && data.quotes && data.quotes.length > 0) {
-                quotes = data.quotes;
-              }
-            }
-          } catch (err) {
-            console.warn('Endpoint do Melhor Envio indisponível, ativando fallback regional:', err);
-          }
-        }
-
-        // 3. Fallback: Simulação regional precisa baseada no CEP
-        if (!quotes || quotes.length === 0) {
-          quotes = generateRegionalShippingQuotes(cleanCep, customerLocation ? customerLocation.uf : '');
-        }
-
+        // 2. Consulta frete pela quantidade total de camisetas
+        var qty = Math.max(totalQty(), 1);
+        var quotes = await cotarFrete(cleanCep, qty);
+        quotedCep = cleanCep;
+        quotedQty = qty;
         renderShippingOptions(quotes);
       } catch (err) {
         errorBox.textContent = 'Não foi possível cotar o frete no momento. Tente novamente.';
@@ -1767,6 +1871,34 @@
       } finally {
         loadingBox.style.display = 'none';
       }
+    }
+
+    async function cotarFrete(cleanCep, qty) {
+      var quotes = null;
+      if (MELHOR_ENVIO_ENDPOINT) {
+        try {
+          var res = await fetch(MELHOR_ENVIO_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ postal_code: cleanCep, quantity: qty })
+          });
+          if (res.ok) {
+            var data = await res.json();
+            if (data && data.quotes && data.quotes.length > 0) quotes = data.quotes;
+          }
+        } catch (err) {
+          console.warn('Endpoint do Melhor Envio indisponível, ativando fallback regional:', err);
+        }
+      }
+      // Fallback: simulação regional baseada no CEP (ajustada pela quantidade)
+      if (!quotes || quotes.length === 0) {
+        var fator = 1 + 0.2 * (qty - 1);
+        quotes = generateRegionalShippingQuotes(cleanCep, customerLocation ? customerLocation.uf : '').map(function(q) {
+          var price = Number((q.price * fator).toFixed(2));
+          return Object.assign({}, q, { price: price, formatted_price: 'R$ ' + price.toFixed(2).replace('.', ',') });
+        });
+      }
+      return quotes;
     }
 
     // Gerador de cotação realista baseado no estado/região brasileira
@@ -1838,7 +1970,7 @@
     }
 
     // Renderiza os cards de frete
-    function renderShippingOptions(quotes) {
+    function renderShippingOptions(quotes, preferId) {
       var optionsBox = document.getElementById('shipping-options');
       optionsBox.innerHTML = '';
 
@@ -1876,8 +2008,12 @@
       });
 
       optionsBox.style.display = 'flex';
-      // Seleciona a primeira opção automaticamente
-      selectShippingOption(quotes[0], optionsBox.children[0]);
+      // Mantém a opção escolhida (se ainda existir) ou seleciona a primeira
+      var idx = 0;
+      if (preferId != null) {
+        for (var i = 0; i < quotes.length; i++) if (quotes[i].id === preferId) { idx = i; break; }
+      }
+      selectShippingOption(quotes[idx], optionsBox.children[idx]);
     }
 
     function selectShippingOption(quote, cardEl) {
@@ -1905,88 +2041,348 @@
       var srvVal = document.getElementById('selected-shipping-val');
       var totalVal = document.getElementById('order-total-val');
       var btnPixTotal = document.getElementById('btn-pix-total');
+      var itensLabel = document.getElementById('summary-itens-label');
+      var itensVal = document.getElementById('summary-itens-val');
+      var qty = totalQty();
 
-      if (!selectedShipping) {
-        if (srvName) srvName.textContent = 'Calcule o CEP acima';
-        if (srvVal) srvVal.textContent = '--';
-        if (totalVal) totalVal.textContent = 'R$ 99,90';
-        if (btnPixTotal) btnPixTotal.textContent = 'R$ 99,90';
-        return;
-      }
+      if (itensLabel) itensLabel.textContent = qty > 0 ? qty + 'x Camiseta Oficial 177 (' + resumoItens() + '):' : 'Camiseta Oficial 177 (escolha o tamanho):';
+      if (itensVal) itensVal.textContent = brl(qty > 0 ? shirtPrice * qty : shirtPrice);
 
-      var total = shirtPrice + selectedShipping.price;
-      var totalFormatted = 'R$ ' + total.toFixed(2).replace('.', ',');
-      var shippingFormatted = 'R$ ' + selectedShipping.price.toFixed(2).replace('.', ',');
-
-      if (srvName) srvName.textContent = selectedShipping.company + ' ' + selectedShipping.name;
-      if (srvVal) srvVal.textContent = shippingFormatted;
-      if (totalVal) totalVal.textContent = totalFormatted;
-      if (btnPixTotal) btnPixTotal.textContent = totalFormatted;
+      var frete = selectedShipping ? selectedShipping.price : 0;
+      var total = (qty > 0 ? shirtPrice * qty : shirtPrice) + frete;
+      if (srvName) srvName.textContent = selectedShipping ? (selectedShipping.company + ' ' + selectedShipping.name) : 'Calcule o CEP acima';
+      if (srvVal) srvVal.textContent = selectedShipping ? brl(frete) : '--';
+      if (totalVal) totalVal.textContent = brl(total);
+      if (btnPixTotal) btnPixTotal.textContent = (selectedShipping && qty > 0) ? ' (' + brl(total) + ')' : '';
     }
 
     function updateWhatsAppLink() {
       var btnWa = document.getElementById('btn-buy-wa');
       if (!btnWa) return;
-
+      var resumo = resumoItens();
       var text = "Olá Malton! Quero garantir minha camiseta oficial da USA Tour 2027!\n";
-      text += "👕 Tamanho: " + currentSize + "\n";
-      
-      if (selectedShipping && currentCep) {
-        var total = shirtPrice + selectedShipping.price;
+      if (resumo) text += "👕 Camisetas: " + resumo + "\n";
+      if (selectedShipping && currentCep && totalQty() > 0) {
         text += "📍 CEP de Envio: " + currentCep;
         if (customerLocation) text += " (" + customerLocation.localidade + "/" + customerLocation.uf + ")";
         text += "\n🚚 Frete: " + selectedShipping.company + " " + selectedShipping.name + " (" + selectedShipping.formatted_price + ")\n";
-        text += "💰 Total com Frete: R$ " + total.toFixed(2).replace('.', ',') + "\n";
-      } else {
-        text += "💰 Valor da Camiseta: R$ 99,90\n";
+        text += "💰 Total com Frete: " + brl(totalPedidoAtual()) + "\n";
       }
-
       text += "Como faço para confirmar meu pedido e envio?";
       btnWa.href = "https://wa.me/" + WHATSAPP_RAW + "?text=" + encodeURIComponent(text);
     }
 
-    // --- CHECKOUT TRANSPARENTE PIX ---
-    function openPixModal() {
-      if (!selectedShipping) {
-        var input = document.getElementById('cep-input');
-        if (input) {
-          input.focus();
-          alert('Por favor, informe seu CEP e clique em CALCULAR para cotar o frete antes do pagamento Pix.');
-        }
-        return;
-      }
+    // --- CHECKOUT: 1. Dados → 2. Pedido no WhatsApp (obrigatório) → 3. Pix ---
+    // Os pedidos ficam no projeto Supabase PRÓPRIO do Malton (separado do MM Pedidos).
+    var SUPABASE_URL = 'https://vkqepmythwlwilobojod.supabase.co';
+    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZrcWVwbXl0aHdsd2lsb2Jvam9kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjY2ODcsImV4cCI6MjExMTY0MjY4N30.QXhn9U3hp16t-mjIW_tEhCovsrJLTfvmUFZM5YwUqdA';
+    var LS_CLIENTE = 'mc177_cliente_v1';
+    var LS_PEDIDO = 'mc177_pedido_em_andamento_v2';
+    var CAMPOS_CLIENTE = { name: 'cust-name', cpf: 'cust-cpf', phone: 'cust-phone', payerName: 'cust-payer', street: 'cust-street', number: 'cust-number', complement: 'cust-complement', neighborhood: 'cust-neighborhood', city: 'cust-city' };
+    var pedido = null; // { codigo, token, etapa, criadoEm, pedidoMsg, snapshot{...} }
 
-      var total = shirtPrice + selectedShipping.price;
-      var totalFormatted = 'R$ ' + total.toFixed(2).replace('.', ',');
-      
-      document.getElementById('modal-shirt-size').textContent = currentSize;
-      document.getElementById('modal-total-val').textContent = totalFormatted;
-      document.getElementById('modal-service-val').textContent = selectedShipping.company + ' (' + selectedShipping.formatted_price + ')';
+    function brl(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
 
-      // Gera código Pix Copia e Cola padrão EMV oficial BACEN
-      var pixCode = generatePixPayload({
-        key: PIX_CHAVE,
-        name: 'MALTON COIMBRA 177',
-        city: 'SAO PAULO',
-        amount: total,
-        txid: '***'
+    function supabaseRpc(fn, body) {
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function(res) {
+        return res.text().then(function(text) {
+          if (!res.ok) {
+            var msg = text;
+            try { msg = JSON.parse(text).message || text; } catch (e) {}
+            throw new Error(msg);
+          }
+          return text ? JSON.parse(text) : null;
+        });
       });
+    }
 
-      var copiaColaInput = document.getElementById('pix-copia-cola');
-      if (copiaColaInput) copiaColaInput.value = pixCode;
+    function randomChars(len, alphabet) {
+      var bytes = new Uint8Array(len);
+      crypto.getRandomValues(bytes);
+      var out = '';
+      for (var i = 0; i < len; i++) out += alphabet[bytes[i] % alphabet.length];
+      return out;
+    }
+    function novoPedidoId() {
+      return { codigo: 'MC177-' + randomChars(6, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), token: randomChars(32, 'abcdefghijklmnopqrstuvwxyz0123456789') };
+    }
 
-      // QR Code SVG/PNG gerado em alta resolução
-      var qrImg = document.getElementById('pix-qr-img');
-      if (qrImg) {
-        qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(pixCode);
+    function registrarPedido(ids, dados) {
+      var tentativa = 0;
+      function tentar() {
+        return supabaseRpc('mc177_registrar_pedido', { p_codigo: ids.codigo, p_token: ids.token, p: dados }).catch(function(err) {
+          tentativa++;
+          if (/bloqueado|invalido|incompletos/.test(err.message) || tentativa >= 3) throw err;
+          return new Promise(function(r) { setTimeout(r, 800 * tentativa); }).then(tentar);
+        });
       }
+      return tentar();
+    }
 
+    function marcarEtapa(etapa) {
+      if (!pedido) return;
+      supabaseRpc('mc177_marcar_etapa', { p_codigo: pedido.codigo, p_token: pedido.token, p_etapa: etapa }).catch(function() {});
+    }
+
+    function persistPedido(p) {
+      try {
+        if (p) localStorage.setItem(LS_PEDIDO, JSON.stringify(p));
+        else localStorage.removeItem(LS_PEDIDO);
+      } catch (e) {}
+    }
+
+    function cpfValido(cpf) {
+      var d = cpf.replace(/\D/g, '');
+      if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+      function calc(n) {
+        var soma = 0;
+        for (var i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i);
+        var resto = (soma * 10) % 11;
+        return resto === 10 ? 0 : resto;
+      }
+      return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
+    }
+
+    function valorCampo(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+    function lerCliente() {
+      var c = {};
+      for (var k in CAMPOS_CLIENTE) c[k] = valorCampo(CAMPOS_CLIENTE[k]);
+      c.cep = valorCampo('cust-cep') || currentCep;
+      return c;
+    }
+
+    function salvarClienteLocal() {
+      try { localStorage.setItem(LS_CLIENTE, JSON.stringify(lerCliente())); } catch (e) {}
+    }
+
+    function totalPedidoAtual() {
+      return Number((shirtPrice * totalQty() + (selectedShipping ? selectedShipping.price : 0)).toFixed(2));
+    }
+
+    function mostrarEtapa(etapa) {
+      document.getElementById('pix-step-dados').style.display = etapa === 'dados' ? 'block' : 'none';
+      document.getElementById('pix-step-whats').style.display = etapa === 'whatsapp' ? 'block' : 'none';
+      document.getElementById('pix-step-pix').style.display = etapa === 'pix' ? 'block' : 'none';
+      var ordem = ['dados', 'whatsapp', 'pix'];
+      var labels = ['Seus dados', 'WhatsApp', 'Pix'];
+      ['step-ind-dados', 'step-ind-whats', 'step-ind-pix'].forEach(function(id, idx) {
+        var el = document.getElementById(id);
+        var atual = ordem.indexOf(etapa);
+        el.className = 'mc177-step' + (idx < atual ? ' done' : idx === atual ? ' active' : '');
+        el.textContent = idx < atual ? '✓ ' + labels[idx] : (idx + 1) + '. ' + labels[idx];
+      });
+      var sub = document.getElementById('modal-sub');
+      if (etapa === 'dados' || !pedido) {
+        sub.innerHTML = resumoItens() + ' • Total: <strong style="color:#fff">' + brl(totalPedidoAtual()) + '</strong>';
+      } else {
+        sub.innerHTML = pedido.snapshot.resumo + ' • Total: <strong style="color:#fff">' + brl(pedido.snapshot.total) + '</strong>';
+      }
+      if (etapa === 'pix' && pedido) prepararPix();
+      var overlay = document.getElementById('pix-modal-overlay');
+      if (overlay) overlay.scrollTop = 0;
+    }
+
+    function prepararPix() {
+      var total = pedido.snapshot.total;
+      var pixCode = generatePixPayload({ key: PIX_CHAVE, name: 'MALTON COIMBRA 177', city: 'SAO PAULO', amount: total, txid: '***' });
+      document.getElementById('pix-copia-cola').value = pixCode;
+      document.getElementById('pix-qr-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(pixCode);
+      document.getElementById('modal-total-val').textContent = brl(total);
+      document.getElementById('pix-total-txt').textContent = brl(total);
       startPixTimer(15 * 60);
+    }
 
+    function preencherCodigo() {
+      var els = document.querySelectorAll('.js-pedido-codigo');
+      for (var i = 0; i < els.length; i++) els[i].textContent = pedido ? pedido.codigo : '';
+      if (pedido) {
+        var s = pedido.snapshot;
+        document.getElementById('pedido-resumo-whats').innerHTML =
+          '<strong style="color:#fff">' + escapeHtml(s.nome) + '</strong><br>👕 ' + s.resumo + '<br>📦 ' + escapeHtml(s.endereco) +
+          '<br>🚚 ' + escapeHtml(s.frete) + '<br><strong style="color:#fff;font-size:13px">Total: <span style="color:var(--orange)">' + brl(s.total) + '</span></strong>';
+      }
+    }
+
+    function escapeHtml(t) {
+      return String(t).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+    }
+
+    function mostrarErroPedido(msg) {
+      var box = document.getElementById('pedido-erro');
+      box.textContent = '⚠ ' + msg;
+      box.style.display = 'block';
+    }
+    function esconderErroPedido() { document.getElementById('pedido-erro').style.display = 'none'; }
+
+    function abrirModal() {
       var modal = document.getElementById('pix-modal-overlay');
       if (modal) modal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
+      fecharBannerPendente();
     }
+
+    function comprarAgora() {
+      if (totalQty() === 0) {
+        document.getElementById('size-erro').style.display = 'block';
+        document.getElementById('sizes-grid').classList.add('erro');
+        document.getElementById('seletor-tamanhos').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (!selectedShipping || quotedQty !== Math.max(totalQty(), 1)) {
+        var input = document.getElementById('cep-input');
+        var errorBox = document.getElementById('shipping-error');
+        errorBox.textContent = selectedShipping ? 'Aguarde a atualização do frete.' : 'Digite seu CEP e clique em CALCULAR para ver o frete.';
+        errorBox.style.display = 'block';
+        if (input) input.focus();
+        return;
+      }
+      var custCep = document.getElementById('cust-cep');
+      if (custCep) custCep.value = currentCep;
+      esconderErroPedido();
+      // Mudou tamanho/quantidade/frete depois de registrar? Volta para os dados para atualizar o pedido.
+      var etapa = (pedido && pedido.snapshot.total === totalPedidoAtual()) ? pedido.etapa : 'dados';
+      if (pedido) preencherCodigo();
+      mostrarEtapa(etapa);
+      abrirModal();
+    }
+
+    // Mantido por compatibilidade com links antigos
+    function openPixModal() { comprarAgora(); }
+
+    function continuarPedidoPendente() {
+      if (!pedido) return;
+      preencherCodigo();
+      mostrarEtapa(pedido.etapa);
+      abrirModal();
+    }
+
+    function salvarDadosPedido() {
+      if (!selectedShipping) return;
+      var btn = document.getElementById('btn-salvar-dados');
+      if (btn.disabled) return;
+      var c = lerCliente();
+      var cleanCep = c.cep.replace(/\D/g, '');
+
+      var erros = {
+        'cust-name': c.name.split(/\s+/).length < 2,
+        'cust-cpf': !cpfValido(c.cpf),
+        'cust-phone': c.phone.replace(/\D/g, '').length < 10,
+        'cust-street': !c.street,
+        'cust-number': !c.number,
+        'cust-neighborhood': !c.neighborhood,
+        'cust-city': !c.city
+      };
+      var qtdErros = 0;
+      for (var id in erros) {
+        document.getElementById(id).classList.toggle('invalid', erros[id]);
+        if (erros[id]) qtdErros++;
+      }
+      if (qtdErros > 0 || cleanCep.length !== 8) {
+        mostrarErroPedido(qtdErros === 1 && erros['cust-cpf'] ? 'CPF inválido. Confira os números digitados.' : 'Preencha os campos destacados em vermelho para continuar.');
+        return;
+      }
+      esconderErroPedido();
+
+      var lista = itensLista();
+      var resumo = resumoItens();
+      var qtd = totalQty();
+      var total = totalPedidoAtual();
+      var freteLabel = selectedShipping.company + ' ' + selectedShipping.name;
+      var dados = {
+        nome: c.name, cpf: c.cpf, telefone: c.phone, nome_pagador: c.payerName,
+        cep: cleanCep, rua: c.street, numero: c.number, complemento: c.complement,
+        bairro: c.neighborhood, cidade: c.city,
+        itens: lista,
+        valor_unitario: shirtPrice,
+        frete_servico: freteLabel,
+        frete_valor: selectedShipping.price,
+        origem: 'github-pages',
+        user_agent: navigator.userAgent
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'REGISTRANDO PEDIDO...';
+      var ids = pedido ? { codigo: pedido.codigo, token: pedido.token } : novoPedidoId();
+
+      registrarPedido(ids, dados).catch(function(err) {
+        // Pedido anterior já foi marcado como pago/cancelado pelo Malton: abre um novo
+        if (/bloqueado/.test(err.message)) { ids = novoPedidoId(); return registrarPedido(ids, dados); }
+        throw err;
+      }).then(function() {
+        var msg = '🏁 *NOVO PEDIDO ' + ids.codigo + '*\n*Camiseta Oficial USA Tour 2027*\n\n';
+        msg += '👕 *Camisetas:* ' + resumo + ' (' + qtd + ' un.)\n';
+        msg += '👤 *Nome:* ' + c.name + '\n';
+        msg += '📄 *CPF:* ' + c.cpf + '\n';
+        msg += '📱 *WhatsApp:* ' + c.phone + '\n';
+        if (c.payerName) msg += '💳 *Pix será pago por:* ' + c.payerName + '\n';
+        msg += '\n📦 *ENDEREÇO DE ENTREGA:*\n';
+        msg += c.street + ', ' + c.number + (c.complement ? ' (' + c.complement + ')' : '') + '\n';
+        msg += 'Bairro: ' + c.neighborhood + '\n';
+        msg += c.city + ' - CEP ' + c.cep + '\n\n';
+        msg += '🚚 *Frete:* ' + freteLabel + ' (' + selectedShipping.formatted_price + ')\n';
+        msg += '💵 *TOTAL:* ' + brl(total) + '\n\n';
+        msg += 'Vou fazer o Pix agora e te envio o comprovante.';
+
+        pedido = {
+          codigo: ids.codigo,
+          token: ids.token,
+          etapa: 'whatsapp',
+          criadoEm: (pedido && pedido.codigo === ids.codigo) ? pedido.criadoEm : Date.now(),
+          pedidoMsg: msg,
+          snapshot: {
+            total: total, resumo: resumo, qtd: qtd,
+            frete: freteLabel + ' (' + selectedShipping.formatted_price + ')',
+            nome: c.name, pagador: c.payerName,
+            endereco: c.street + ', ' + c.number + ' - ' + c.city
+          }
+        };
+        persistPedido(pedido);
+        preencherCodigo();
+        mostrarEtapa('whatsapp');
+      }).catch(function(err) {
+        console.error('Erro ao registrar pedido', err);
+        mostrarErroPedido('Não conseguimos registrar seu pedido agora (verifique sua internet) e tente novamente. Se persistir, use o botão PEDIR PELO WHATSAPP.');
+      }).then(function() {
+        btn.disabled = false;
+        btn.textContent = 'CONTINUAR ➔';
+      });
+    }
+
+    // Etapa obrigatória: o pedido vai para o WhatsApp do Malton antes de liberar o Pix
+    function enviarPedidoWhats() {
+      if (!pedido) return;
+      marcarEtapa('whatsapp');
+      pedido.etapa = 'pix';
+      persistPedido(pedido);
+      window.open('https://wa.me/' + WHATSAPP_RAW + '?text=' + encodeURIComponent(pedido.pedidoMsg), '_blank');
+      mostrarEtapa('pix');
+    }
+
+    function enviarComprovante() {
+      if (!pedido) return;
+      marcarEtapa('comprovante');
+      var s = pedido.snapshot;
+      var msg = '✅ *PIX PAGO - PEDIDO ' + pedido.codigo + '*\n\n';
+      msg += '👤 ' + s.nome + '\n👕 ' + s.resumo + '\n💵 Valor: ' + brl(s.total) + '\n';
+      if (s.pagador) msg += '💳 Pago por: ' + s.pagador + '\n';
+      msg += '\nSegue o comprovante do Pix em anexo!';
+      var codigo = pedido.codigo;
+      pedido.comprovanteEnviado = true;
+      persistPedido(pedido);
+      pedido = null;
+      window.open('https://wa.me/' + WHATSAPP_RAW + '?text=' + encodeURIComponent(msg), '_blank');
+      closePixModal();
+      itens = {};
+      renderItens();
+      alert('Obrigado! Seu pedido ' + codigo + ' está registrado. Anexe o comprovante na conversa do WhatsApp que acabou de abrir.');
+    }
+
+    function fecharBannerPendente() { document.getElementById('pedido-pendente-banner').style.display = 'none'; }
 
     function closePixModal() {
       var modal = document.getElementById('pix-modal-overlay');
@@ -2016,12 +2412,11 @@
       }
 
       if (btn) {
-        var originalText = btn.textContent;
         btn.textContent = 'COPIADO! ✓';
         btn.style.background = '#25D366';
         btn.style.color = '#000';
         setTimeout(function() {
-          btn.textContent = originalText;
+          btn.textContent = 'COPIAR CÓDIGO';
           btn.style.background = '';
           btn.style.color = '';
         }, 2500);
@@ -2050,40 +2445,35 @@
       pixTimerInterval = setInterval(updateDisplay, 1000);
     }
 
-    function sendPixWhatsAppProof() {
-      var name = document.getElementById('cust-name').value.trim();
-      var cpf = document.getElementById('cust-cpf').value.trim();
-      var phone = document.getElementById('cust-phone').value.trim();
-      var street = document.getElementById('cust-street').value.trim();
-      var num = document.getElementById('cust-number').value.trim();
-      var comp = document.getElementById('cust-complement').value.trim();
-      var neighborhood = document.getElementById('cust-neighborhood').value.trim();
-      var city = document.getElementById('cust-city').value.trim();
-      var cep = document.getElementById('cust-cep').value.trim();
-
-      if (!name || !cpf || !street || !num) {
-        alert('Por favor, preencha os dados de envio (Nome, CPF, Rua e Número) para emissão da etiqueta no Melhor Envio.');
-        return;
+    // Recupera dados digitados e pedido em andamento (ex.: a página recarregou ao voltar do WhatsApp/banco)
+    (function initPedidos() {
+      try {
+        var cliente = JSON.parse(localStorage.getItem(LS_CLIENTE) || 'null');
+        if (cliente) {
+          for (var k in CAMPOS_CLIENTE) {
+            var el = document.getElementById(CAMPOS_CLIENTE[k]);
+            if (el && cliente[k] && !el.value) el.value = cliente[k];
+          }
+        }
+        var pend = JSON.parse(localStorage.getItem(LS_PEDIDO) || 'null');
+        if (pend) {
+          if (pend.snapshot && Date.now() - pend.criadoEm < 3 * 24 * 60 * 60 * 1000 && !pend.comprovanteEnviado) {
+            pedido = pend;
+            document.getElementById('banner-codigo').textContent = pend.codigo;
+            document.getElementById('banner-resumo').textContent = pend.snapshot.resumo + ' • ' + brl(pend.snapshot.total);
+            document.getElementById('banner-btn').textContent = pend.etapa === 'whatsapp' ? 'CONTINUAR PEDIDO ➔' : 'VER PIX / ENVIAR COMPROVANTE ➔';
+            document.getElementById('pedido-pendente-banner').style.display = 'block';
+          } else {
+            localStorage.removeItem(LS_PEDIDO);
+          }
+        }
+      } catch (e) {}
+      for (var k2 in CAMPOS_CLIENTE) {
+        var input = document.getElementById(CAMPOS_CLIENTE[k2]);
+        if (input) input.addEventListener('input', salvarClienteLocal);
       }
-
-      var total = shirtPrice + (selectedShipping ? selectedShipping.price : 0);
-
-      var msg = "🏁 *PEDIDO CONFIRMADO // CAMISETA USA TOUR 2027*\n\n";
-      msg += "👤 *Cliente:* " + name + "\n";
-      msg += "📄 *CPF:* " + cpf + "\n";
-      msg += "📱 *WhatsApp:* " + (phone || 'Mesmo do envio') + "\n";
-      msg += "👕 *Tamanho:* " + currentSize + "\n\n";
-      msg += "📦 *ENDEREÇO DE ENTREGA:*\n";
-      msg += street + ", " + num + (comp ? " (" + comp + ")" : "") + "\n";
-      msg += "Bairro: " + neighborhood + "\n";
-      msg += "Cidade/UF: " + city + " - CEP: " + (cep || currentCep) + "\n\n";
-      msg += "🚚 *Frete Escolhido:* " + (selectedShipping ? (selectedShipping.company + ' ' + selectedShipping.name + ' - ' + selectedShipping.formatted_price) : 'A combinar') + "\n";
-      msg += "💵 *VALOR TOTAL PAGO VIA PIX:* R$ " + total.toFixed(2).replace('.', ',') + "\n\n";
-      msg += "Segue o comprovante do Pix em anexo para emissão do envio!";
-
-      var url = "https://wa.me/" + WHATSAPP_RAW + "?text=" + encodeURIComponent(msg);
-      window.open(url, '_blank');
-    }
+      renderItens();
+    })();
 
     // Gerador de Payload Pix EMV Oficial (Banco Central)
     function generatePixPayload(opts) {
