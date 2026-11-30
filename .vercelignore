@@ -1,0 +1,17 @@
+# Arquivos soltos na raiz que o site Next.js (Vercel) não usa — só deixam o upload do deploy lento.
+# O site só precisa de src/, public/ e dos arquivos de configuração.
+/*.png
+/*.jpg
+/*.jpeg
+/*.HEIC
+/*.pdf
+/*.html
+/style.css
+/main.js
+/mc177usa
+/TINHO
+/worker
+/supabase
+/.claude
+/.agent
+/tsconfig.tsbuildinfo
