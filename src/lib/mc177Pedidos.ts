@@ -7,6 +7,24 @@ export const SUPABASE_URL = 'https://vkqepmythwlwilobojod.supabase.co';
 export const SUPABASE_ANON_KEY =
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZrcWVwbXl0aHdsd2lsb2Jvam9kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjY2ODcsImV4cCI6MjExMTY0MjY4N30.QXhn9U3hp16t-mjIW_tEhCovsrJLTfvmUFZM5YwUqdA';
 
+// Tamanhos na ordem de exibição (infantis/baby look primeiro).
+export const TAMANHOS = ['12M', '14L', '16XL', 'P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
+
+// Estoque atual por tamanho. Tamanho com 0 (ou ausente) aparece normal no site,
+// mas ao tocar nele mostra "Esgotado" e o botão AVISE-ME (WhatsApp do Malton).
+export const ESTOQUE: Record<string, number> = {
+    '12M': 2,
+    '14L': 4,
+    '16XL': 2,
+    P: 0,
+    M: 0,
+    G: 0,
+    GG: 21,
+    G1: 12,
+    G2: 1,
+    G3: 0,
+};
+
 export type PedidoStatus = 'aguardando_pagamento' | 'pago' | 'separando' | 'enviado' | 'entregue' | 'cancelado';
 
 export interface PedidoItem {

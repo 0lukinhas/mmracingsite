@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, RefreshCw, MessageCircle, Copy, Check, LogOut, Search, ChevronDown, Trash2, AlertTriangle } from 'lucide-react';
-import { listarPedidos, atualizarPedido, excluirPedido, type PedidoRegistro, type PedidoStatus } from '@/lib/mc177Pedidos';
+import { listarPedidos, atualizarPedido, excluirPedido, TAMANHOS, type PedidoRegistro, type PedidoStatus } from '@/lib/mc177Pedidos';
 
 const LS_SENHA = 'mc177_painel_chave';
 
@@ -168,7 +168,7 @@ export default function PainelPedidosPage() {
         lista
             .filter((p) => p.status === 'pago' || p.status === 'separando')
             .forEach((p) => p.itens.forEach((i) => { aSeparar[i.tamanho] = (aSeparar[i.tamanho] || 0) + i.qtd; }));
-        const aSepararTxt = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3']
+        const aSepararTxt = TAMANHOS
             .filter((t) => aSeparar[t])
             .map((t) => `${aSeparar[t]}x ${t}`)
             .join(' • ');

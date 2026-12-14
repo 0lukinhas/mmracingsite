@@ -130,7 +130,7 @@ BEGIN
     FOR v_item IN SELECT * FROM jsonb_array_elements(p->'itens') LOOP
         v_tam := upper(btrim(coalesce(v_item->>'tamanho', '')));
         v_q := coalesce((v_item->>'qtd')::INT, 0);
-        IF v_tam NOT IN ('P', 'M', 'G', 'GG', 'G1', 'G2', 'G3') OR v_q NOT BETWEEN 1 AND 20 THEN
+        IF v_tam NOT IN ('12M', '14L', '16XL', 'P', 'M', 'G', 'GG', 'G1', 'G2', 'G3') OR v_q NOT BETWEEN 1 AND 20 THEN
             RAISE EXCEPTION 'pedido_invalido';
         END IF;
         v_itens := v_itens || jsonb_build_object('tamanho', v_tam, 'qtd', v_q);

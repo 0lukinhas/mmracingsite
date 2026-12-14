@@ -18,7 +18,8 @@ import {
     Clock,
     Loader2,
     AlertTriangle,
-    CheckCircle2
+    CheckCircle2,
+    BellRing
 } from 'lucide-react';
 import {
     registrarPedido,
@@ -27,6 +28,8 @@ import {
     novoTokenPedido,
     cpfValido,
     resumoItens,
+    TAMANHOS,
+    ESTOQUE,
     type PedidoDados,
     type PedidoItem
 } from '@/lib/mc177Pedidos';
@@ -37,7 +40,11 @@ const CONTACT_EMAIL = "maltoncoimbra@gmail.com";
 const WHATSAPP_RAW = "5548996653706";
 const WHATSAPP_DUVIDAS_URL = `https://wa.me/${WHATSAPP_RAW}?text=` + encodeURIComponent("Olá Malton! Vi a página da USA Tour 2027 e gostaria de saber mais sobre a camiseta oficial do Civic 177!");
 
-const SIZES = ["P", "M", "G", "GG", "G1", "G2", "G3"];
+const SIZES = TAMANHOS;
+const estoqueDe = (size: string) => ESTOQUE[size] ?? 0;
+const getAviseMeUrl = (size: string) =>
+    `https://wa.me/${WHATSAPP_RAW}?text=` +
+    encodeURIComponent(`Olá Malton! Quero a camiseta oficial do Civic 177 no tamanho ${size}, mas está esgotado no site. Pode me avisar quando chegar? 🙏`);
 const LS_CLIENTE = 'mc177_cliente_v1';
 const LS_PEDIDO = 'mc177_pedido_em_andamento_v2';
 
@@ -150,6 +157,8 @@ export default function MaltonUsaPage() {
     // Tamanhos e quantidades: { G: 2, M: 1 }
     const [itens, setItens] = useState<Record<string, number>>({});
     const [sizeError, setSizeError] = useState(false);
+    // Tamanho esgotado que a pessoa tocou (mostra o AVISE-ME)
+    const [esgotadoSel, setEsgotadoSel] = useState<string | null>(null);
 
     // Shipping Calculator States
     const [cep, setCep] = useState("");
@@ -245,7 +254,7 @@ export default function MaltonUsaPage() {
     const changeQty = (size: string, delta: number) => {
         setSizeError(false);
         setItens((prev) => {
-            const next = Math.min(Math.max((prev[size] || 0) + delta, 0), 20);
+            const next = Math.min(Math.max((prev[size] || 0) + delta, 0), Math.min(20, estoqueDe(size)));
             const copy = { ...prev };
             if (next === 0) delete copy[size];
             else copy[size] = next;
@@ -255,6 +264,11 @@ export default function MaltonUsaPage() {
 
     const toggleSize = (size: string) => {
         setSizeError(false);
+        if (estoqueDe(size) <= 0) {
+            setEsgotadoSel((prev) => (prev === size ? null : size));
+            return;
+        }
+        setEsgotadoSel(null);
         setItens((prev) => {
             const copy = { ...prev };
             if (copy[size]) delete copy[size];
@@ -959,9 +973,10 @@ export default function MaltonUsaPage() {
                                     </span>
                                     <span className="text-[10px] text-gray-500">Pode escolher mais de um</span>
                                 </div>
-                                <div className={`grid grid-cols-4 sm:grid-cols-7 gap-2 ${sizeError ? 'p-1.5 border border-red-600' : ''}`}>
+                                <div className={`grid grid-cols-5 gap-2 ${sizeError ? 'p-1.5 border border-red-600' : ''}`}>
                                     {SIZES.map((size) => {
                                         const qtd = itens[size] || 0;
+                                        const tocadoEsgotado = esgotadoSel === size;
                                         return (
                                             <button
                                                 key={size}
@@ -970,6 +985,8 @@ export default function MaltonUsaPage() {
                                                 className={`relative py-3 text-center text-xs font-black uppercase transition-all border ${
                                                     qtd > 0
                                                         ? 'bg-mm-orange text-black border-mm-orange shadow-[0_0_12px_rgba(255,107,0,0.35)]'
+                                                        : tocadoEsgotado
+                                                        ? 'bg-black text-white border-white'
                                                         : 'bg-black text-white border-[#333] hover:border-white'
                                                 }`}
                                             >
@@ -987,6 +1004,27 @@ export default function MaltonUsaPage() {
                                     <p className="text-[11px] text-red-400 mt-2">Escolha pelo menos um tamanho para continuar.</p>
                                 )}
 
+                                {/* Tamanho esgotado: em vez de riscar, oferece o AVISE-ME no WhatsApp */}
+                                {esgotadoSel && (
+                                    <div className="mt-3 border border-mm-orange/40 bg-mm-orange/5 p-3.5">
+                                        <p className="text-xs font-black text-white uppercase tracking-wider">
+                                            Tamanho {esgotadoSel} esgotado no momento
+                                        </p>
+                                        <p className="text-[11px] text-gray-300 mt-1 leading-snug">
+                                            Uma nova leva está sendo produzida. Toque em <strong className="text-white">Avise-me</strong> e o Malton te chama no WhatsApp assim que o seu tamanho chegar.
+                                        </p>
+                                        <a
+                                            href={getAviseMeUrl(esgotadoSel)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="mt-3 w-full bg-[#25D366] hover:bg-[#1EBE5D] text-black font-black uppercase text-xs tracking-wider py-3 px-4 flex items-center justify-center gap-2 transition-colors"
+                                        >
+                                            <BellRing size={16} className="text-black" />
+                                            <span>AVISE-ME QUANDO CHEGAR ➔</span>
+                                        </a>
+                                    </div>
+                                )}
+
                                 {/* Quantidade por tamanho */}
                                 {itensLista.length > 0 && (
                                     <div className="mt-3 border border-[#222] bg-[#080808] divide-y divide-[#1a1a1a]">
@@ -994,6 +1032,11 @@ export default function MaltonUsaPage() {
                                             <div key={item.tamanho} className="flex items-center justify-between px-3 py-2">
                                                 <span className="text-xs text-gray-300">
                                                     Tamanho <strong className="text-white">{item.tamanho}</strong>
+                                                    {item.qtd >= estoqueDe(item.tamanho) && (
+                                                        <span className="block text-[10px] text-mm-orange">
+                                                            {estoqueDe(item.tamanho) === 1 ? 'Última unidade' : `Só ${estoqueDe(item.tamanho)} no estoque`}
+                                                        </span>
+                                                    )}
                                                 </span>
                                                 <div className="flex items-center gap-1">
                                                     <button
@@ -1008,7 +1051,9 @@ export default function MaltonUsaPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => changeQty(item.tamanho, 1)}
-                                                        className="w-9 h-9 bg-[#161616] border border-[#333] text-white font-black text-base"
+                                                        disabled={item.qtd >= estoqueDe(item.tamanho)}
+                                                        title={item.qtd >= estoqueDe(item.tamanho) ? `Só temos ${estoqueDe(item.tamanho)} no estoque` : undefined}
+                                                        className="w-9 h-9 bg-[#161616] border border-[#333] text-white font-black text-base disabled:opacity-30"
                                                         aria-label={`Aumentar tamanho ${item.tamanho}`}
                                                     >
                                                         +
