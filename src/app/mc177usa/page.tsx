@@ -33,18 +33,17 @@ import {
     type PedidoDados,
     type PedidoItem
 } from '@/lib/mc177Pedidos';
+import { SeletorIdioma, useIdiomaMc177, type Idioma } from '@/components/mc177/idioma';
+import { TEXTOS_USA } from './textos';
 
 const INSTAGRAM_URL = "https://www.instagram.com/maltoncoimbra/";
 const CONTACT_PHONE = "(48) 99665-3706";
 const CONTACT_EMAIL = "maltoncoimbra@gmail.com";
 const WHATSAPP_RAW = "5548996653706";
-const WHATSAPP_DUVIDAS_URL = `https://wa.me/${WHATSAPP_RAW}?text=` + encodeURIComponent("Olá Malton! Vi a página da USA Tour 2027 e gostaria de saber mais sobre a camiseta oficial do Civic 177!");
+const waTexto = (msg: string) => `https://wa.me/${WHATSAPP_RAW}?text=${encodeURIComponent(msg)}`;
 
 const SIZES = TAMANHOS;
 const estoqueDe = (size: string) => ESTOQUE[size] ?? 0;
-const getAviseMeUrl = (size: string) =>
-    `https://wa.me/${WHATSAPP_RAW}?text=` +
-    encodeURIComponent(`Olá Malton! Quero a camiseta oficial do Civic 177 no tamanho ${size}, mas está esgotado no site. Pode me avisar quando chegar? 🙏`);
 const LS_CLIENTE = 'mc177_cliente_v1';
 const LS_PEDIDO = 'mc177_pedido_em_andamento_v2';
 
@@ -144,16 +143,16 @@ function generatePixPayload(opts: { key: string; name?: string; city?: string; a
     return payload + crcHex;
 }
 
-const getWhatsAppBuyUrl = (resumo: string) => {
-    const text = resumo
-        ? `Olá Malton! Gostaria de pedir a Camiseta Oficial USA Tour 2027 (Carro 177): ${resumo}. Como faço para confirmar meu pedido e envio?`
-        : `Olá Malton! Gostaria de pedir a Camiseta Oficial USA Tour 2027 (Carro 177). Como faço para confirmar meu pedido e envio?`;
-    return `https://wa.me/${WHATSAPP_RAW}?text=${encodeURIComponent(text)}`;
-};
 
+// Mensagens que vão para o Malton (pedido e comprovante) usam sempre o formato brasileiro
 const brl = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+const reais = (v: number, idioma: Idioma) => (idioma === 'en' ? `R$ ${v.toFixed(2)}` : brl(v));
+const TITULOS = { pt: TEXTOS_USA.pt.tituloPagina, en: TEXTOS_USA.en.tituloPagina, es: TEXTOS_USA.es.tituloPagina };
 
 export default function MaltonUsaPage() {
+    const { idioma, trocar } = useIdiomaMc177(TITULOS);
+    const t = TEXTOS_USA[idioma];
+    const preco = (v: number) => reais(v, idioma);
     // Tamanhos e quantidades: { G: 2, M: 1 }
     const [itens, setItens] = useState<Record<string, number>>({});
     const [sizeError, setSizeError] = useState(false);
@@ -301,7 +300,7 @@ export default function MaltonUsaPage() {
         const cleanCep = cep.replace(/\D/g, '');
         setCalcError("");
         if (cleanCep.length !== 8) {
-            setCalcError("Digite um CEP válido com 8 números.");
+            setCalcError(t.erros.cep);
             return;
         }
 
@@ -340,10 +339,10 @@ export default function MaltonUsaPage() {
                 setQuotedQty(qty);
                 setCustomerData((prev) => ({ ...prev, cep }));
             } else {
-                setCalcError("Nenhuma transportadora disponível para esse CEP no momento.");
+                setCalcError(t.erros.semTransportadora);
             }
         } catch {
-            setCalcError("Não foi possível calcular o frete agora. Tente novamente.");
+            setCalcError(t.erros.frete);
         } finally {
             setIsCalculating(false);
         }
@@ -354,7 +353,7 @@ export default function MaltonUsaPage() {
         const qty = Math.max(totalQty, 1);
         if (!quotedCep || qty === quotedQty) return;
         let cancelled = false;
-        const t = setTimeout(async () => {
+        const timer = setTimeout(async () => {
             setIsCalculating(true);
             try {
                 const list = await fetchQuotes(quotedCep, qty);
@@ -365,16 +364,16 @@ export default function MaltonUsaPage() {
                     setQuotedQty(qty);
                 }
             } catch {
-                if (!cancelled) setCalcError("Não foi possível atualizar o frete. Clique em CALCULAR novamente.");
+                if (!cancelled) setCalcError(t.erros.atualizarFrete);
             } finally {
                 if (!cancelled) setIsCalculating(false);
             }
         }, 500);
         return () => {
             cancelled = true;
-            clearTimeout(t);
+            clearTimeout(timer);
         };
-    }, [totalQty, quotedCep, quotedQty, fetchQuotes]);
+    }, [totalQty, quotedCep, quotedQty, fetchQuotes, t]);
 
     const [pixPayload, setPixPayload] = useState("");
 
@@ -393,7 +392,7 @@ export default function MaltonUsaPage() {
             return;
         }
         if (!selectedQuote || !freteAtualizado) {
-            setCalcError(selectedQuote ? "Aguarde a atualização do frete." : "Digite seu CEP e clique em CALCULAR para ver o frete.");
+            setCalcError(selectedQuote ? t.erros.aguardeFrete : t.erros.digiteCep);
             document.getElementById('cep-frete')?.focus();
             return;
         }
@@ -435,8 +434,8 @@ export default function MaltonUsaPage() {
         setFieldErrors(errors);
         if (Object.keys(errors).length > 0) {
             setSaveError(errors.cpf && Object.keys(errors).length === 1
-                ? "CPF inválido. Confira os números digitados."
-                : "Preencha os campos destacados em vermelho para continuar.");
+                ? t.erros.cpf
+                : t.erros.campos);
             return;
         }
 
@@ -513,7 +512,7 @@ export default function MaltonUsaPage() {
             document.getElementById('pix-modal-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
             console.error('Erro ao registrar pedido', err);
-            setSaveError("Não conseguimos registrar seu pedido agora (verifique sua internet) e tente novamente. Se persistir, use o botão PEDIR PELO WHATSAPP.");
+            setSaveError(t.erros.registrar);
         } finally {
             setIsSaving(false);
         }
@@ -577,7 +576,7 @@ export default function MaltonUsaPage() {
         window.open(`https://wa.me/${WHATSAPP_RAW}?text=${encodeURIComponent(msg)}`, '_blank');
         setIsPixModalOpen(false);
         setItens({});
-        alert(`Obrigado! Seu pedido ${pedido.codigo} está registrado. Anexe o comprovante na conversa do WhatsApp que acabou de abrir.`);
+        alert(t.obrigado(pedido.codigo));
     };
 
     const handleCopyPix = () => {
@@ -635,7 +634,7 @@ export default function MaltonUsaPage() {
                 <div className="absolute inset-0 z-0">
                     <Image
                         src="/malton/hero-clean-mobile.webp"
-                        alt="Malton Coimbra e o Civic 177 - USA Tour 2027"
+                        alt={t.heroAlt}
                         fill
                         priority
                         className="object-cover object-[75%_top] sm:object-[center_12%] filter contrast-105 brightness-90"
@@ -659,9 +658,11 @@ export default function MaltonUsaPage() {
                                 <span className="text-mm-orange font-black">2027</span>
                             </div>
                             <span className="text-[10px] sm:text-xs font-tactical text-gray-400 tracking-[0.25em] block uppercase mt-0.5">
-                                CARRO 177
+                                {t.carro}
                             </span>
                         </div>
+
+                        <SeletorIdioma idioma={idioma} onTrocar={trocar} rotulo={t.idioma} className="self-center font-sans" />
 
                         <div className="text-right">
                             <div className="text-[9px] sm:text-[10px] font-tactical font-bold text-gray-400 tracking-widest uppercase leading-tight">
@@ -697,7 +698,7 @@ export default function MaltonUsaPage() {
                                         BUILT TO GO FASTER
                                     </span>
                                     <span className="font-techno text-[9px] sm:text-[10px] text-mm-orange tracking-widest uppercase mt-0.5">
-                                        RECORDISTA MUNDIAL
+                                        {t.recordista}
                                     </span>
                                 </div>
                             </div>
@@ -721,11 +722,11 @@ export default function MaltonUsaPage() {
                         transition={{ duration: 0.6, delay: 0.1 }}
                         className="space-y-1 text-xs sm:text-sm font-racing uppercase tracking-wider text-gray-200 leading-snug mb-5"
                     >
-                        <p className="font-bold text-white">O HONDA ALL MOTOR MAIS RÁPIDO DO MUNDO.</p>
-                        <p>PILOTADO, DESENVOLVIDO E CONSTRUÍDO POR MALTON COIMBRA.</p>
+                        <p className="font-bold text-white">{t.hero1}</p>
+                        <p>{t.hero2}</p>
                         <p>
-                            MAIS DE 90% DE NITROMETANO. UM PROJETO BRASILEIRO RUMO AOS{' '}
-                            <strong className="text-mm-orange font-black">7 SEGUNDOS</strong> NOS EUA.
+                            {t.hero3a}{' '}
+                            <strong className="text-mm-orange font-black">{t.hero3b}</strong> {t.hero3c}
                         </p>
                     </motion.div>
 
@@ -740,7 +741,7 @@ export default function MaltonUsaPage() {
                             <div className="flex items-center gap-2">
                                 <span className="text-base">🏁</span>
                                 <h3 className="font-roadrage text-mm-orange text-xl sm:text-2xl tracking-[0.06em] uppercase leading-snug drop-shadow-[0_2px_12px_rgba(255,107,0,0.35)]">
-                                    FAÇA PARTE DA USA TOUR <span className="text-white">2027</span>
+                                    {t.facaParte} <span className="text-white">2027</span>
                                 </h3>
                             </div>
                             <div className="flex flex-col items-end flex-shrink-0">
@@ -754,7 +755,7 @@ export default function MaltonUsaPage() {
                             </div>
                         </div>
                         <p className="text-[11px] sm:text-xs text-gray-300 font-racing uppercase tracking-wider leading-relaxed">
-                            COMPRE A CAMISETA OFICIAL E AJUDE A LEVAR ESTE PROJETO BRASILEIRO PARA AS PISTAS DOS ESTADOS UNIDOS.
+                            {t.facaParteTexto}
                         </p>
                     </motion.div>
 
@@ -769,11 +770,11 @@ export default function MaltonUsaPage() {
                             className="w-full bg-mm-orange hover:bg-mm-orange-hover text-black font-racing font-black py-4 px-6 text-center transition-all transform hover:scale-[1.01] active:scale-[0.99] shadow-[0_0_30px_rgba(255,107,0,0.5)] mb-3 block group"
                         >
                             <div className="flex items-center justify-center gap-2 text-base sm:text-lg tracking-widest uppercase font-black">
-                                <span>VER CAMISETA OFICIAL</span>
+                                <span>{t.verCamiseta}</span>
                                 <span className="transition-transform group-hover:translate-x-1.5 font-bold">──&gt;</span>
                             </div>
                             <div className="text-xs sm:text-sm tracking-wider font-black text-black/90">
-                                (R$ 99,90)
+                                ({preco(99.9)})
                             </div>
                         </a>
 
@@ -782,7 +783,7 @@ export default function MaltonUsaPage() {
                             href="#historia"
                             className="w-full bg-[#0a0a0a]/90 hover:bg-[#151515] border border-[#333] hover:border-gray-400 text-white font-racing font-bold uppercase tracking-widest text-xs sm:text-sm py-3.5 px-6 flex items-center justify-center gap-2 transition-colors mb-4"
                         >
-                            <span>CONHECER A HISTÓRIA</span>
+                            <span>{t.conhecer}</span>
                             <span className="font-bold">──&gt;</span>
                         </a>
                     </motion.div>
@@ -791,17 +792,17 @@ export default function MaltonUsaPage() {
                     <div className="flex items-center justify-between text-[11px] sm:text-xs font-tactical font-bold text-gray-400 uppercase tracking-widest py-3 border-y border-[#222]/80 mb-3">
                         <div className="flex items-center gap-1.5">
                             <span>⚙</span>
-                            <span>SONHO</span>
+                            <span>{t.pilares[0]}</span>
                         </div>
                         <span className="text-[#333]">|</span>
                         <div className="flex items-center gap-1.5">
                             <span>🔧</span>
-                            <span>TRABALHO</span>
+                            <span>{t.pilares[1]}</span>
                         </div>
                         <span className="text-[#333]">|</span>
                         <div className="flex items-center gap-1.5">
                             <span>🏆</span>
-                            <span>RESULTADOS</span>
+                            <span>{t.pilares[2]}</span>
                         </div>
                     </div>
 
@@ -809,7 +810,7 @@ export default function MaltonUsaPage() {
                     <div className="flex items-center justify-center gap-3 text-center">
                         <div className="h-[1px] w-8 sm:w-16 bg-mm-orange/40" />
                         <span className="text-[10px] sm:text-xs font-racing font-bold uppercase tracking-[0.2em] text-mm-orange">
-                            BRASIL PARA O MUNDO
+                            {t.brasilMundo}
                         </span>
                         <div className="h-[1px] w-8 sm:w-16 bg-mm-orange/40" />
                     </div>
@@ -826,24 +827,18 @@ export default function MaltonUsaPage() {
                     {/* Texto sobre Malton e seu trabalho */}
                     <div className="lg:col-span-7">
                         <span className="text-xs uppercase tracking-[0.2em] text-mm-orange font-bold block mb-3">
-                            A TRAJETÓRIA DO PILOTO E PREPARADOR
+                            {t.historiaChamada}
                         </span>
 
                         <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tight leading-tight mb-6">
-                            QUEM É MALTON COIMBRA <br />
-                            <span className="text-mm-orange">& O CIVIC 177</span>
+                            {t.historiaTitulo1} <br />
+                            <span className="text-mm-orange">{t.historiaTitulo2}</span>
                         </h2>
 
                         <div className="space-y-4 text-gray-300 text-sm sm:text-base leading-relaxed">
-                            <p>
-                                Construir um carro recordista mundial não é fruto da sorte. É resultado de anos de trabalho incansável de <strong className="text-white">Malton Coimbra</strong> na oficina, desenvolvendo cada detalhe do motor, cabeçote, chassi e calibração de injeção.
-                            </p>
-                            <p>
-                                Enquanto a maioria dizia que era impossível um motor Honda 4 cilindros aspirado suportar o impacto violento do Nitrometano quase puro, Malton estudou a fundo a mecânica, quebrou paradigmas e colocou o carro para andar com <strong className="text-white">+ de 90% de Nitrometano</strong>.
-                            </p>
-                            <p>
-                                O resultado? O <strong className="text-mm-orange">Honda All Motor mais rápido do mundo</strong> e a conquista do Recorde Mundial na categoria, provando a força e a inteligência da preparação brasileira nas pistas de arrancada.
-                            </p>
+                            {t.historia.map((p, k) => (
+                                <p key={k}>{p}</p>
+                            ))}
                         </div>
                     </div>
 
@@ -852,7 +847,7 @@ export default function MaltonUsaPage() {
                         <div className="relative h-72 sm:h-96 w-full border border-[#2b2b2b] overflow-hidden group shadow-2xl">
                             <Image
                                 src="/malton/civic-177-pista.jpg"
-                                alt="Honda Civic 177 de Malton Coimbra na pista"
+                                alt={t.civicAlt}
                                 fill
                                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                             />
@@ -877,20 +872,20 @@ export default function MaltonUsaPage() {
             <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center border-b border-[#1c1c1c]">
                 <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-mm-orange font-bold mb-3">
                     <Flame size={14} />
-                    <span>O PRÓXIMO PASSO</span>
+                    <span>{t.proximoPasso}</span>
                 </div>
 
                 <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tight mb-6">
-                    LEVAR O HONDA BRASILEIRO <br />
-                    <span className="text-mm-orange">PARA AS PISTAS DOS ESTADOS UNIDOS</span>
+                    {t.missaoTitulo1} <br />
+                    <span className="text-mm-orange">{t.missaoTitulo2}</span>
                 </h2>
 
                 <p className="text-sm sm:text-base text-gray-300 leading-relaxed max-w-2xl mx-auto mb-6">
-                    Os Estados Unidos são a capital global do Drag Racing. A meta de Malton Coimbra é embarcar o Civic 177 em um contêiner, cruzar o continente e disputar de igual para igual contra os maiores nomes da arrancada mundial em solo americano.
+                    {t.missaoP1}
                 </p>
 
                 <p className="text-sm text-gray-400 max-w-xl mx-auto">
-                    Para viabilizar os custos de transporte internacional, logística, inscrições e equipe, criamos a <strong className="text-white">Camiseta Oficial USA Tour</strong>. Comprando a sua, você ajuda diretamente a colocar esse carro na pista.
+                    {t.missaoP2}
                 </p>
             </section>
 
@@ -901,14 +896,14 @@ export default function MaltonUsaPage() {
                 
                 <div className="text-center max-w-3xl mx-auto mb-14">
                     <span className="text-xs sm:text-sm font-racing font-bold uppercase tracking-[0.25em] text-mm-orange block mb-3">
-                        EDIÇÃO OFICIAL DA CAMPANHA
+                        {t.edicaoOficial}
                     </span>
                     <h2 className="text-3xl sm:text-5xl font-racing font-black text-white uppercase tracking-wider mb-4 leading-tight">
-                        <span className="block text-white">CAMISETA OFICIAL</span>
+                        <span className="block text-white">{t.camisetaTitulo1}</span>
                         <span className="text-mm-orange block mt-1.5 tracking-wide">USA TOUR MALTON COIMBRA 2027</span>
                     </h2>
                     <p className="text-sm sm:text-base text-gray-300 max-w-xl mx-auto">
-                        Me apoie comprando uma camiseta oficial da USA TOUR. A verba será revertida totalmente para a tour.
+                        {t.camisetaTexto}
                     </p>
                 </div>
 
@@ -918,13 +913,13 @@ export default function MaltonUsaPage() {
                     <div className="lg:col-span-6 flex flex-col items-center">
                         <div className="w-full max-w-lg bg-[#0a0a0a] border border-[#262626] p-4 relative shadow-2xl group">
                             <div className="absolute top-6 left-6 z-10 bg-black/90 border border-mm-orange px-2.5 py-1 text-[10px] font-black text-mm-orange tracking-widest uppercase backdrop-blur-sm font-tactical">
-                                MOCKUP OFICIAL // FRENTE & COSTAS
+                                {t.mockupSelo}
                             </div>
 
                             <div className="relative aspect-[859/1024] w-full overflow-hidden bg-black flex items-center justify-center border border-[#1a1a1a]">
                                 <Image
                                     src="/malton/camiseta-oficial-2027.jpg"
-                                    alt="Camiseta Oficial USA Tour 2027 - Malton Coimbra 177 - Frente e Costas"
+                                    alt={t.camisetaAlt}
                                     fill
                                     priority
                                     className="object-contain group-hover:scale-105 transition-transform duration-500"
@@ -933,10 +928,10 @@ export default function MaltonUsaPage() {
 
                             <div className="mt-3 flex items-center justify-between text-[11px] text-gray-400 font-racing">
                                 <span className="uppercase tracking-wider">
-                                    Modelagem Streetwear • Estampa Frente & Costas
+                                    {t.modelagem}
                                 </span>
                                 <span className="text-mm-orange font-bold uppercase font-tactical">
-                                    Edição Oficial 2027
+                                    {t.edicao2027}
                                 </span>
                             </div>
                         </div>
@@ -949,29 +944,44 @@ export default function MaltonUsaPage() {
                             {/* Preço e Destinação */}
                             <div className="pb-5 border-b border-[#222] mb-6 flex items-center justify-between">
                                 <div>
-                                    <span className="text-xs uppercase tracking-wider text-gray-400 block">Valor Especial</span>
+                                    <span className="text-xs uppercase tracking-wider text-gray-400 block">{t.valorEspecial}</span>
                                     <div className="text-4xl font-black text-white mt-1">
-                                        R$ 99,90
+                                        {preco(99.9)}
                                     </div>
                                 </div>
 
                                 <div className="text-right">
                                     <span className="text-[11px] font-bold text-mm-orange bg-mm-orange/10 border border-mm-orange/30 px-3 py-1 uppercase tracking-wider inline-block">
-                                        100% REVERTIDO
+                                        {t.revertido}
                                     </span>
                                     <span className="text-[10px] text-gray-400 block mt-1">
-                                        Direto para a tour nos EUA
+                                        {t.revertidoSub}
                                     </span>
                                 </div>
                             </div>
+
+                            {t.foraDoBrasil && (
+                                <div className="mb-6 border border-mm-orange/40 bg-mm-orange/5 p-3.5 text-[11px] leading-snug text-gray-300">
+                                    <p>{t.foraDoBrasil}</p>
+                                    <a
+                                        href={waTexto(t.msgDuvidas)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-2 inline-flex items-center gap-1.5 font-black uppercase tracking-wider text-[#25D366] hover:text-white"
+                                    >
+                                        <MessageCircle size={14} />
+                                        WhatsApp ➔
+                                    </a>
+                                </div>
+                            )}
 
                             {/* Seletor de Tamanhos Interativo */}
                             <div id="seletor-tamanhos" className="mb-6 scroll-mt-24">
                                 <div className="flex items-baseline justify-between mb-3">
                                     <span className="text-xs uppercase tracking-wider text-white font-bold">
-                                        Escolha o(s) tamanho(s):
+                                        {t.escolhaTamanhos}
                                     </span>
-                                    <span className="text-[10px] text-gray-500">Pode escolher mais de um</span>
+                                    <span className="text-[10px] text-gray-500">{t.podeMais}</span>
                                 </div>
                                 <div className={`grid grid-cols-5 gap-2 ${sizeError ? 'p-1.5 border border-red-600' : ''}`}>
                                     {SIZES.map((size) => {
@@ -1000,27 +1010,28 @@ export default function MaltonUsaPage() {
                                         );
                                     })}
                                 </div>
+                                {t.guiaTamanhos && <p className="text-[10px] text-gray-500 mt-2">{t.guiaTamanhos}</p>}
                                 {sizeError && (
-                                    <p className="text-[11px] text-red-400 mt-2">Escolha pelo menos um tamanho para continuar.</p>
+                                    <p className="text-[11px] text-red-400 mt-2">{t.erroTamanho}</p>
                                 )}
 
                                 {/* Tamanho esgotado: em vez de riscar, oferece o AVISE-ME no WhatsApp */}
                                 {esgotadoSel && (
                                     <div className="mt-3 border border-mm-orange/40 bg-mm-orange/5 p-3.5">
                                         <p className="text-xs font-black text-white uppercase tracking-wider">
-                                            Tamanho {esgotadoSel} esgotado no momento
+                                            {t.esgotadoTitulo(esgotadoSel)}
                                         </p>
                                         <p className="text-[11px] text-gray-300 mt-1 leading-snug">
-                                            Uma nova leva está sendo produzida. Toque em <strong className="text-white">Avise-me</strong> e o Malton te chama no WhatsApp assim que o seu tamanho chegar.
+                                            {t.esgotadoTexto}
                                         </p>
                                         <a
-                                            href={getAviseMeUrl(esgotadoSel)}
+                                            href={waTexto(t.msgAviseMe(esgotadoSel))}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="mt-3 w-full bg-[#25D366] hover:bg-[#1EBE5D] text-black font-black uppercase text-xs tracking-wider py-3 px-4 flex items-center justify-center gap-2 transition-colors"
                                         >
                                             <BellRing size={16} className="text-black" />
-                                            <span>AVISE-ME QUANDO CHEGAR ➔</span>
+                                            <span>{t.aviseMe}</span>
                                         </a>
                                     </div>
                                 )}
@@ -1031,10 +1042,10 @@ export default function MaltonUsaPage() {
                                         {itensLista.map((item) => (
                                             <div key={item.tamanho} className="flex items-center justify-between px-3 py-2">
                                                 <span className="text-xs text-gray-300">
-                                                    Tamanho <strong className="text-white">{item.tamanho}</strong>
+                                                    {t.tamanho} <strong className="text-white">{item.tamanho}</strong>
                                                     {item.qtd >= estoqueDe(item.tamanho) && (
                                                         <span className="block text-[10px] text-mm-orange">
-                                                            {estoqueDe(item.tamanho) === 1 ? 'Última unidade' : `Só ${estoqueDe(item.tamanho)} no estoque`}
+                                                            {estoqueDe(item.tamanho) === 1 ? t.ultimaUnidade : t.soNoEstoque(estoqueDe(item.tamanho))}
                                                         </span>
                                                     )}
                                                 </span>
@@ -1043,7 +1054,7 @@ export default function MaltonUsaPage() {
                                                         type="button"
                                                         onClick={() => changeQty(item.tamanho, -1)}
                                                         className="w-9 h-9 bg-[#161616] border border-[#333] text-white font-black text-base"
-                                                        aria-label={`Diminuir tamanho ${item.tamanho}`}
+                                                        aria-label={t.diminuir(item.tamanho)}
                                                     >
                                                         −
                                                     </button>
@@ -1052,9 +1063,9 @@ export default function MaltonUsaPage() {
                                                         type="button"
                                                         onClick={() => changeQty(item.tamanho, 1)}
                                                         disabled={item.qtd >= estoqueDe(item.tamanho)}
-                                                        title={item.qtd >= estoqueDe(item.tamanho) ? `Só temos ${estoqueDe(item.tamanho)} no estoque` : undefined}
+                                                        title={item.qtd >= estoqueDe(item.tamanho) ? t.soTemos(estoqueDe(item.tamanho)) : undefined}
                                                         className="w-9 h-9 bg-[#161616] border border-[#333] text-white font-black text-base disabled:opacity-30"
-                                                        aria-label={`Aumentar tamanho ${item.tamanho}`}
+                                                        aria-label={t.aumentar(item.tamanho)}
                                                     >
                                                         +
                                                     </button>
@@ -1070,7 +1081,7 @@ export default function MaltonUsaPage() {
                                 <div className="flex items-center justify-between mb-3">
                                     <span className="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
                                         <Truck size={15} className="text-mm-orange" />
-                                        Calcular Frete e Prazo
+                                        {t.calcularFrete}
                                     </span>
                                 </div>
 
@@ -1095,10 +1106,10 @@ export default function MaltonUsaPage() {
                                         {isCalculating ? (
                                             <>
                                                 <Loader2 size={13} className="animate-spin" />
-                                                <span>COTANDO...</span>
+                                                <span>{t.cotando}</span>
                                             </>
                                         ) : (
-                                            <span>CALCULAR</span>
+                                            <span>{t.calcular}</span>
                                         )}
                                     </button>
                                 </div>
@@ -1117,7 +1128,7 @@ export default function MaltonUsaPage() {
                                         rel="noopener noreferrer"
                                         className="text-gray-500 hover:text-gray-300 underline ml-auto"
                                     >
-                                        Não sei meu CEP ↗
+                                        {t.naoSeiCep}
                                     </a>
                                 </div>
 
@@ -1156,12 +1167,12 @@ export default function MaltonUsaPage() {
                                                                 </span>
                                                                 {idx === 0 && (
                                                                     <span className="text-[8px] font-black bg-emerald-950 text-emerald-400 border border-emerald-800/80 px-1 py-0.5 uppercase">
-                                                                        ECONÔMICO
+                                                                        {t.economico}
                                                                     </span>
                                                                 )}
                                                             </div>
                                                             <span className="text-[10px] text-gray-400 block">
-                                                                Chega em até {q.delivery_days} dias úteis
+                                                                {t.chegaEm(q.delivery_days)}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -1179,20 +1190,20 @@ export default function MaltonUsaPage() {
                             <div className="bg-[#0a0a0a] border border-[#222] p-3.5 mb-5 space-y-1.5 text-xs">
                                 <div className="flex justify-between text-gray-400 text-[11px]">
                                     <span>
-                                        {totalQty > 0 ? `${totalQty}x Camiseta Oficial 177 (${resumoItens(itensLista)}):` : 'Camiseta Oficial 177 (escolha o tamanho):'}
+                                        {totalQty > 0 ? t.linhaCamisetas(totalQty, resumoItens(itensLista)) : t.linhaCamisetaSem}
                                     </span>
-                                    <span>{brl(totalQty > 0 ? shirtsTotal : shirtPrice)}</span>
+                                    <span>{preco(totalQty > 0 ? shirtsTotal : shirtPrice)}</span>
                                 </div>
                                 <div className="flex justify-between text-gray-400 text-[11px]">
-                                    <span>Frete ({selectedQuote ? `${selectedQuote.company} ${selectedQuote.name}` : 'Calcule acima'}):</span>
+                                    <span>{t.frete} ({selectedQuote ? `${selectedQuote.company} ${selectedQuote.name}` : t.calculeAcima}):</span>
                                     <span className="text-white font-bold">
                                         {isCalculating ? '...' : selectedQuote ? selectedQuote.formatted_price : '--'}
                                     </span>
                                 </div>
                                 <div className="pt-2 border-t border-[#222] flex justify-between items-center text-sm font-black text-white">
-                                    <span>TOTAL:</span>
+                                    <span>{t.total}:</span>
                                     <span className="text-mm-orange text-base font-black">
-                                        {brl(totalQty > 0 ? totalOrder : shirtPrice + (selectedQuote ? selectedQuote.price : 0))}
+                                        {preco(totalQty > 0 ? totalOrder : shirtPrice + (selectedQuote ? selectedQuote.price : 0))}
                                     </span>
                                 </div>
                             </div>
@@ -1201,15 +1212,15 @@ export default function MaltonUsaPage() {
                             <div className="space-y-1.5 mb-6 text-xs text-gray-300">
                                 <div className="flex items-center gap-2">
                                     <Check size={15} className="text-mm-orange flex-shrink-0" />
-                                    <span>Camiseta 100% algodão de alta gramatura e corte confortável</span>
+                                    <span>{t.specs[0]}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Check size={15} className="text-mm-orange flex-shrink-0" />
-                                    <span>Envio para todo o Brasil com código de rastreamento</span>
+                                    <span>{t.specs[1]}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Check size={15} className="text-mm-orange flex-shrink-0" />
-                                    <span>100% da verba revertida para a USA Tour 2027</span>
+                                    <span>{t.specs[2]}</span>
                                 </div>
                             </div>
 
@@ -1223,37 +1234,37 @@ export default function MaltonUsaPage() {
                                 >
                                     <ShoppingBag size={18} />
                                     <span className="font-black">
-                                        COMPRAR AGORA{selectedQuote && totalQty > 0 ? ` (${brl(totalOrder)})` : ''} ➔
+                                        {t.comprarAgora}{selectedQuote && totalQty > 0 ? ` (${preco(totalOrder)})` : ''} ➔
                                     </span>
                                 </button>
 
                                 {/* Botão 2: Pedir via WhatsApp */}
                                 <a
-                                    href={getWhatsAppBuyUrl(resumoItens(itensLista))}
+                                    href={waTexto(t.msgPedir(resumoItens(itensLista)))}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="w-full bg-[#25D366] hover:bg-[#1EBE5D] text-black font-black uppercase text-xs tracking-wider py-3.5 px-5 flex items-center justify-center gap-2 transition-all duration-200 shadow-[0_0_20px_rgba(37,211,102,0.2)]"
                                 >
                                     <MessageCircle size={17} className="text-black" />
-                                    <span>PEDIR PELO WHATSAPP ➔</span>
+                                    <span>{t.pedirWhats}</span>
                                 </a>
                             </div>
 
                             {/* Trust Signals Rodapé do Card */}
                             <div className="mt-5 pt-4 border-t border-[#1f1f1f] flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
-                                <span>🔒 Compra Segura</span>
-                                <span>📦 Envio Seguro com Rastreamento</span>
-                                <span>🏁 Apoio Oficial Piloto 177</span>
+                                {t.confianca.map((c) => (
+                                    <span key={c}>{c}</span>
+                                ))}
                             </div>
 
                             {/* Dúvidas Gerais no WhatsApp */}
                             <a
-                                href={WHATSAPP_DUVIDAS_URL}
+                                href={waTexto(t.msgDuvidas)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="block text-center text-xs text-gray-400 hover:text-white mt-4 py-1 transition-colors"
                             >
-                                Dúvidas sobre envio ou falar com a equipe? Clique aqui
+                                {t.duvidas}
                             </a>
 
                         </div>
@@ -1273,15 +1284,15 @@ export default function MaltonUsaPage() {
                 </div>
 
                 <span className="text-xs uppercase tracking-widest text-mm-orange font-bold block mb-2">
-                    ACOMPANHE O MEU DIA A DIA
+                    {t.acompanhe}
                 </span>
 
                 <h2 className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tight mb-4">
-                    ME SIGA NO INSTAGRAM
+                    {t.sigaTitulo}
                 </h2>
 
                 <p className="text-sm text-gray-300 max-w-xl mx-auto mb-8 leading-relaxed">
-                    Acompanhe de perto a minha rotina na oficina, os acertos no dinamômetro, passagens na pista e cada etapa da preparação do meu Civic 177 rumo aos Estados Unidos.
+                    {t.instaTexto}
                 </p>
 
                 <a
@@ -1305,7 +1316,7 @@ export default function MaltonUsaPage() {
                         MALTON COIMBRA 177 // USA TOUR 2027
                     </span>
                     <p className="text-xs text-gray-400 leading-relaxed font-racing">
-                        Site oficial da campanha para levar o Honda Civic recordista mundial aos Estados Unidos.
+                        {t.rodapeTexto}
                     </p>
                     <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs font-tactical text-gray-300">
                         <a 
@@ -1329,7 +1340,7 @@ export default function MaltonUsaPage() {
                 </div>
 
                 <p className="mt-8 text-[11px] text-gray-600 font-tactical">
-                    &copy; {new Date().getFullYear()} Malton Coimbra. Todos os direitos reservados.
+                    &copy; {new Date().getFullYear()} Malton Coimbra. {t.direitos}
                 </p>
             </footer>
 
@@ -1340,20 +1351,19 @@ export default function MaltonUsaPage() {
                         type="button"
                         onClick={() => setShowBanner(false)}
                         className="absolute top-1.5 right-2 text-gray-500 hover:text-white text-sm p-1"
-                        aria-label="Fechar aviso"
+                        aria-label={t.fecharAviso}
                     >
                         ✕
                     </button>
                     <p className="text-xs text-gray-300 leading-snug pr-5">
-                        Você tem o pedido <strong className="text-mm-orange">{pedido.codigo}</strong> em andamento
-                        ({pedido.snapshot.resumo} • {brl(pedido.snapshot.total)}).
+                        {t.pedidoAndamento(pedido.codigo, pedido.snapshot.resumo, preco(pedido.snapshot.total))}
                     </p>
                     <button
                         type="button"
                         onClick={continuarPedidoPendente}
                         className="w-full mt-2.5 bg-mm-orange hover:bg-mm-orange-hover text-black font-black uppercase text-xs tracking-wider py-3"
                     >
-                        {pedido.etapa === 'pix' ? 'VER PIX / ENVIAR COMPROVANTE ➔' : 'CONTINUAR PEDIDO ➔'}
+                        {pedido.etapa === 'pix' ? t.verPix : t.continuarPedido}
                     </button>
                 </div>
             )}
@@ -1372,7 +1382,7 @@ export default function MaltonUsaPage() {
                             type="button"
                             onClick={() => setIsPixModalOpen(false)}
                             className="absolute top-3 right-3 bg-[#161616] hover:bg-mm-orange hover:text-black border border-[#333] text-gray-400 w-9 h-9 flex items-center justify-center transition-colors"
-                            aria-label="Fechar"
+                            aria-label={t.fechar}
                         >
                             <X size={16} />
                         </button>
@@ -1380,21 +1390,21 @@ export default function MaltonUsaPage() {
                         <div className="flex items-center gap-2 mb-1 pr-10">
                             <span className="text-mm-orange font-black">⚡</span>
                             <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                                Pedido // Camiseta USA Tour 2027
+                                {t.modalTitulo}
                             </h3>
                         </div>
                         <p className="text-xs text-gray-400 mb-4">
                             {checkoutStep === 'dados' || !pedido
-                                ? <>{resumoItens(itensLista)} • Total: <strong className="text-white">{brl(totalOrder)}</strong></>
-                                : <>{pedido.snapshot.resumo} • Total: <strong className="text-white">{brl(pedido.snapshot.total)}</strong></>}
+                                ? <>{resumoItens(itensLista)} • {t.totalRotulo}: <strong className="text-white">{preco(totalOrder)}</strong></>
+                                : <>{pedido.snapshot.resumo} • {t.totalRotulo}: <strong className="text-white">{preco(pedido.snapshot.total)}</strong></>}
                         </p>
 
                         {/* Indicador de etapas */}
                         <div className="grid grid-cols-3 gap-1.5 mb-4 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
                             {([
-                                ['dados', '1. Seus dados'],
-                                ['whatsapp', '2. WhatsApp'],
-                                ['pix', '3. Pix'],
+                                ['dados', t.etapas[0]],
+                                ['whatsapp', t.etapas[1]],
+                                ['pix', t.etapas[2]],
                             ] as [CheckoutStep, string][]).map(([step, label], idx) => {
                                 const ordem = ['dados', 'whatsapp', 'pix'].indexOf(checkoutStep === 'confirmar' ? 'whatsapp' : checkoutStep);
                                 const estado = idx < ordem ? 'feito' : idx === ordem ? 'atual' : 'futuro';
@@ -1409,7 +1419,7 @@ export default function MaltonUsaPage() {
                                                     : 'border-[#222] text-gray-600'
                                         }`}
                                     >
-                                        {estado === 'feito' ? `✓ ${label.slice(3)}` : label}
+                                        {estado === 'feito' ? `✓ ${label}` : `${idx + 1}. ${label}`}
                                     </div>
                                 );
                             })}
@@ -1420,24 +1430,24 @@ export default function MaltonUsaPage() {
                             <>
                                 <div className="border border-[#1f1f1f] bg-[#050505] p-4 mb-4 space-y-3">
                                     <span className="text-[10px] font-black text-mm-orange uppercase tracking-wider block">
-                                        DADOS PARA ENVIO DA CAMISETA
+                                        {t.dadosEnvio}
                                     </span>
 
                                     <div>
-                                        <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Nome Completo *</label>
+                                        <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.nome}</label>
                                         <input
                                             type="text"
                                             autoComplete="name"
                                             value={customerData.name}
                                             onChange={(e) => setCustomerData({ ...customerData, name: e.target.value })}
-                                            placeholder="Seu nome completo"
+                                            placeholder={t.campos.nomePh}
                                             className={inputClass('name')}
                                         />
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">CPF (para a etiqueta) *</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.cpf}</label>
                                             <input
                                                 type="text"
                                                 inputMode="numeric"
@@ -1449,7 +1459,7 @@ export default function MaltonUsaPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Seu WhatsApp *</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.whats}</label>
                                             <input
                                                 type="tel"
                                                 autoComplete="tel"
@@ -1464,18 +1474,18 @@ export default function MaltonUsaPage() {
 
                                     <div className="grid grid-cols-3 gap-3">
                                         <div className="col-span-2">
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Rua / Logradouro *</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.rua}</label>
                                             <input
                                                 type="text"
                                                 autoComplete="address-line1"
                                                 value={customerData.street}
                                                 onChange={(e) => setCustomerData({ ...customerData, street: e.target.value })}
-                                                placeholder="Rua, Avenida..."
+                                                placeholder={t.campos.ruaPh}
                                                 className={inputClass('street')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Número *</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.numero}</label>
                                             <input
                                                 type="text"
                                                 value={customerData.number}
@@ -1488,17 +1498,17 @@ export default function MaltonUsaPage() {
 
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Complemento</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.complemento}</label>
                                             <input
                                                 type="text"
                                                 value={customerData.complement}
                                                 onChange={(e) => setCustomerData({ ...customerData, complement: e.target.value })}
-                                                placeholder="Apto, Bloco..."
+                                                placeholder={t.campos.complementoPh}
                                                 className={inputClass('complement')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Bairro *</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.bairro}</label>
                                             <input
                                                 type="text"
                                                 value={customerData.neighborhood}
@@ -1511,7 +1521,7 @@ export default function MaltonUsaPage() {
 
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">Cidade / UF *</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.cidade}</label>
                                             <input
                                                 type="text"
                                                 value={customerData.city}
@@ -1521,7 +1531,7 @@ export default function MaltonUsaPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">CEP</label>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">{t.campos.cep}</label>
                                             <input
                                                 type="text"
                                                 value={customerData.cep || cep}
@@ -1533,13 +1543,13 @@ export default function MaltonUsaPage() {
 
                                     <div>
                                         <label className="text-[10px] text-gray-400 uppercase font-bold block mb-1">
-                                            Nome de quem vai pagar o Pix (se for outra pessoa)
+                                            {t.campos.pagador}
                                         </label>
                                         <input
                                             type="text"
                                             value={customerData.payerName}
                                             onChange={(e) => setCustomerData({ ...customerData, payerName: e.target.value })}
-                                            placeholder="Deixe em branco se for você mesmo"
+                                            placeholder={t.campos.pagadorPh}
                                             className={inputClass('payerName')}
                                         />
                                     </div>
@@ -1561,10 +1571,10 @@ export default function MaltonUsaPage() {
                                     {isSaving ? (
                                         <>
                                             <Loader2 size={16} className="animate-spin" />
-                                            <span>REGISTRANDO PEDIDO...</span>
+                                            <span>{t.registrando}</span>
                                         </>
                                     ) : (
-                                        <span>CONTINUAR ➔</span>
+                                        <span>{t.continuar}</span>
                                     )}
                                 </button>
                             </>
@@ -1576,30 +1586,30 @@ export default function MaltonUsaPage() {
                                 <div className="border border-[#1f1f1f] bg-[#050505] p-4 mb-4">
                                     <div className="flex items-center gap-2 text-emerald-400 text-xs font-black uppercase tracking-wider">
                                         <CheckCircle2 size={16} />
-                                        <span>Pedido {pedido.codigo} registrado</span>
+                                        <span>{t.pedidoRegistrado(pedido.codigo)}</span>
                                     </div>
                                     <div className="text-xs text-gray-300 mt-2 space-y-0.5 leading-snug">
                                         <p><strong className="text-white">{pedido.snapshot.nome}</strong></p>
                                         <p>👕 {pedido.snapshot.resumo}</p>
                                         <p>📦 {pedido.snapshot.endereco}</p>
                                         <p>🚚 {pedido.snapshot.frete}</p>
-                                        <p className="text-sm font-black text-white pt-1">Total: <span className="text-mm-orange">{brl(pedido.snapshot.total)}</span></p>
+                                        <p className="text-sm font-black text-white pt-1">{t.totalRotulo}: <span className="text-mm-orange">{preco(pedido.snapshot.total)}</span></p>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => setCheckoutStep('dados')}
                                         className="text-[11px] text-gray-400 hover:text-white underline mt-2"
                                     >
-                                        Corrigir dados
+                                        {t.corrigir}
                                     </button>
                                 </div>
 
                                 <div className="border border-[#25D366]/50 bg-[#25D366]/5 p-4 mb-4">
                                     <p className="text-sm font-black text-white uppercase leading-snug">
-                                        Envie seu pedido para o Malton no WhatsApp
+                                        {t.envieTitulo}
                                     </p>
                                     <p className="text-xs text-gray-300 mt-1.5 leading-snug">
-                                        Etapa obrigatória: a mensagem já vai pronta com todos os seus dados. É só tocar em <strong>enviar</strong> no WhatsApp e voltar aqui para pagar o Pix.
+                                        {t.envieTexto}
                                     </p>
                                 </div>
 
@@ -1609,10 +1619,10 @@ export default function MaltonUsaPage() {
                                     className="w-full bg-[#25D366] hover:bg-[#1EBE5D] text-black font-black uppercase text-sm tracking-wider py-4 px-4 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(37,211,102,0.3)] transition-all cursor-pointer"
                                 >
                                     <MessageCircle size={18} className="text-black" />
-                                    <span>ENVIAR PEDIDO NO WHATSAPP ➔</span>
+                                    <span>{t.enviarWhats}</span>
                                 </button>
                                 <p className="text-[11px] text-gray-500 text-center mt-2">
-                                    O QR Code do Pix é liberado logo depois de enviar o pedido.
+                                    {t.qrLiberado}
                                 </p>
                             </>
                         )}
@@ -1623,11 +1633,11 @@ export default function MaltonUsaPage() {
                                 <div className="border border-mm-orange bg-mm-orange/10 p-4 mb-4 text-center">
                                     <MessageCircle size={28} className="mx-auto text-[#25D366] mb-2" />
                                     <p className="text-base font-black text-white uppercase leading-snug">
-                                        Você enviou a mensagem do pedido no WhatsApp?
+                                        {t.confirmouTitulo}
                                     </p>
                                     <p className="text-xs text-gray-300 mt-2 leading-snug">
-                                        Pedido <strong className="text-mm-orange">{pedido.codigo}</strong> • {pedido.snapshot.resumo} • {brl(pedido.snapshot.total)}.
-                                        O Malton só recebe o seu pedido quando você toca em <strong>enviar</strong> na conversa do WhatsApp.
+                                        <strong className="text-mm-orange">{pedido.codigo}</strong> • {pedido.snapshot.resumo} • {preco(pedido.snapshot.total)}.{' '}
+                                        {t.confirmouTexto}
                                     </p>
                                 </div>
 
@@ -1637,7 +1647,7 @@ export default function MaltonUsaPage() {
                                     className="w-full bg-mm-orange hover:bg-mm-orange-hover text-black font-black uppercase text-sm tracking-wider py-4 px-4 flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(255,107,0,0.35)] transition-all cursor-pointer"
                                 >
                                     <Check size={18} />
-                                    <span>SIM, JÁ ENVIEI — VER O PIX ➔</span>
+                                    <span>{t.simEnviei}</span>
                                 </button>
                                 <button
                                     type="button"
@@ -1645,7 +1655,7 @@ export default function MaltonUsaPage() {
                                     className="w-full mt-2.5 bg-[#161616] hover:bg-[#1f1f1f] border border-[#25D366]/60 text-[#25D366] font-black uppercase text-xs tracking-wider py-3.5 px-4 flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <MessageCircle size={16} />
-                                    <span>NÃO, ABRIR O WHATSAPP DE NOVO</span>
+                                    <span>{t.naoAbrir}</span>
                                 </button>
                             </>
                         )}
@@ -1654,21 +1664,20 @@ export default function MaltonUsaPage() {
                         {checkoutStep === 'pix' && pedido && (
                             <>
                                 <div className="border border-emerald-800/70 bg-emerald-950/30 p-3 mb-4 text-xs text-gray-300 leading-snug">
-                                    <span className="text-emerald-400 font-black uppercase">✓ Pedido {pedido.codigo} enviado.</span>{' '}
-                                    Agora faça o Pix de <strong className="text-white">{brl(pedido.snapshot.total)}</strong>.
-                                    Já pagou? Toque em <strong className="text-white">JÁ PAGUEI</strong> lá embaixo.
+                                    <span className="text-emerald-400 font-black uppercase">{t.pixEnviado(pedido.codigo)}</span>{' '}
+                                    {t.pixFaca(preco(pedido.snapshot.total))}
                                     <button
                                         type="button"
                                         onClick={handleEnviarPedidoWhats}
                                         className="block text-[11px] text-gray-400 hover:text-white underline mt-1"
                                     >
-                                        Não enviou? Abrir o WhatsApp de novo
+                                        {t.naoEnviou}
                                     </button>
                                 </div>
 
                                 <div className="border border-[#1f1f1f] bg-black p-4 text-center">
                                     <span className="text-[10px] font-black text-mm-orange uppercase tracking-wider block mb-3">
-                                        PAGAMENTO VIA QR CODE OU PIX COPIA E COLA
+                                        {t.pagamentoVia}
                                     </span>
 
                                     {pixPayload && (
@@ -1682,7 +1691,7 @@ export default function MaltonUsaPage() {
                                     )}
 
                                     <div className="text-base font-black text-white mb-3">
-                                        TOTAL: <span className="text-mm-orange">{brl(pedido.snapshot.total)}</span>
+                                        {t.total}: <span className="text-mm-orange">{preco(pedido.snapshot.total)}</span>
                                     </div>
 
                                     <button
@@ -1695,12 +1704,12 @@ export default function MaltonUsaPage() {
                                         }`}
                                     >
                                         {copiedPix ? <Check size={14} /> : <Copy size={14} />}
-                                        <span>{copiedPix ? 'Código copiado!' : 'Copiar código Pix (copia e cola)'}</span>
+                                        <span>{copiedPix ? t.copiado : t.copiarCodigo}</span>
                                     </button>
 
                                     <div className="bg-[#111] border border-[#222] p-2.5 mb-3 flex items-center justify-between text-left">
                                         <div>
-                                            <span className="text-[10px] text-gray-400 uppercase font-bold block">Ou use a chave Pix (CPF):</span>
+                                            <span className="text-[10px] text-gray-400 uppercase font-bold block">{t.ouChave}</span>
                                             <span className="text-sm font-mono font-bold text-white select-all">{PIX_CHAVE}</span>
                                         </div>
                                         <button
@@ -1713,14 +1722,14 @@ export default function MaltonUsaPage() {
                                             }`}
                                         >
                                             {copiedChave ? <Check size={12} /> : <Copy size={12} />}
-                                            <span>{copiedChave ? 'Copiada!' : 'Copiar'}</span>
+                                            <span>{copiedChave ? t.copiada : t.copiar}</span>
                                         </button>
                                     </div>
 
                                     <div className="flex items-center justify-between text-xs text-gray-400 pt-2 border-t border-[#1f1f1f]">
                                         <span className="flex items-center gap-1 text-[11px]">
                                             <Clock size={12} className="text-mm-orange" />
-                                            Pague em até:
+                                            {t.pagueAte}
                                         </span>
                                         <span className="text-mm-orange font-black text-xs font-mono">{formatTime(pixTimeLeft)}</span>
                                     </div>
@@ -1732,7 +1741,7 @@ export default function MaltonUsaPage() {
                                     className="w-full mt-4 bg-[#25D366] hover:bg-[#1EBE5D] text-black font-black uppercase text-sm tracking-wider py-4 px-4 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(37,211,102,0.3)] transition-all cursor-pointer"
                                 >
                                     <MessageCircle size={18} className="text-black" />
-                                    <span>JÁ PAGUEI — ENVIAR COMPROVANTE ➔</span>
+                                    <span>{t.jaPaguei}</span>
                                 </button>
                             </>
                         )}

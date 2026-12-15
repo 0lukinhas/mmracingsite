@@ -11,9 +11,10 @@ import {
     useSpring,
     animate,
 } from 'framer-motion';
-import { ArrowRight, ArrowDown, Check, ExternalLink, Globe, Instagram, Plus, ShoppingBag, Trophy, X } from 'lucide-react';
+import { ArrowRight, ArrowDown, ExternalLink, Instagram, Plus, ShoppingBag, Trophy, X } from 'lucide-react';
 import { catalogoEm, type Idioma, type Peca, type Secao } from './catalogo';
-import { IDIOMAS, TEXTOS, type Textos } from './textos';
+import { TEXTOS, type Textos } from './textos';
+import { SeletorIdioma, comIdioma, useIdiomaMc177 } from '@/components/mc177/idioma';
 
 const WHATSAPP = 'https://wa.me/5548996653706';
 const INSTAGRAM = 'https://www.instagram.com/maltoncoimbra/';
@@ -29,9 +30,6 @@ type Filtro = (typeof FILTROS)[number];
 const whatsUrl = (base: string, mensagem: string) => `${base}?text=${encodeURIComponent(mensagem)}`;
 
 /* ---------- Idioma ---------- */
-
-const CHAVE_IDIOMA = 'mc177catalogo-idioma';
-const ehIdioma = (v: string | null | undefined): v is Idioma => v === 'pt' || v === 'en' || v === 'es';
 
 type ContextoIdioma = { idioma: Idioma; t: Textos; locale: string; trocar: (i: Idioma) => void };
 const IdiomaCtx = createContext<ContextoIdioma>({ idioma: 'pt', t: TEXTOS.pt, locale: 'pt-BR', trocar: () => {} });
@@ -119,78 +117,9 @@ function Marca({ tamanho = 'md' }: { tamanho?: 'md' | 'lg' }) {
     );
 }
 
-/* ---------- Seletor de idioma ---------- */
-
-function SeletorIdioma() {
+function SeletorAtual() {
     const { idioma, trocar, t } = useIdioma();
-    const [aberto, setAberto] = useState(false);
-    const caixa = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (!aberto) return;
-        const fora = (e: PointerEvent) => !caixa.current?.contains(e.target as Node) && setAberto(false);
-        const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false);
-        document.addEventListener('pointerdown', fora);
-        document.addEventListener('keydown', tecla);
-        return () => {
-            document.removeEventListener('pointerdown', fora);
-            document.removeEventListener('keydown', tecla);
-        };
-    }, [aberto]);
-
-    const atual = IDIOMAS.find((i) => i.id === idioma)!;
-
-    return (
-        <div ref={caixa} className="relative shrink-0">
-            <button
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={aberto}
-                aria-label={`${t.idioma}: ${atual.nome}`}
-                onClick={() => setAberto((v) => !v)}
-                className={`inline-flex items-center gap-1.5 border px-2.5 py-2 font-tactical font-bold text-[0.78rem] sm:text-sm tracking-wider transition-colors ${
-                    aberto ? 'border-mm-orange text-mm-orange' : 'border-white/15 text-white/85 hover:border-mm-orange hover:text-mm-orange'
-                }`}
-            >
-                <Globe className="w-4 h-4" strokeWidth={2.2} />
-                {atual.sigla}
-            </button>
-            <AnimatePresence>
-                {aberto && (
-                    <motion.ul
-                        role="menu"
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.18 }}
-                        className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[11rem] border border-white/10 border-t-2 border-t-mm-orange bg-[#0d0d0d] py-1 shadow-2xl"
-                    >
-                        {IDIOMAS.map((i) => (
-                            <li key={i.id} role="none">
-                                <button
-                                    type="button"
-                                    role="menuitemradio"
-                                    aria-checked={i.id === idioma}
-                                    lang={i.html}
-                                    onClick={() => {
-                                        trocar(i.id);
-                                        setAberto(false);
-                                    }}
-                                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left font-tactical text-sm transition-colors hover:bg-white/[0.06] ${
-                                        i.id === idioma ? 'text-mm-orange font-bold' : 'text-white/85'
-                                    }`}
-                                >
-                                    <span className="w-6 font-bold tracking-wider">{i.sigla}</span>
-                                    <span className="flex-1">{i.nome}</span>
-                                    {i.id === idioma && <Check className="w-4 h-4" strokeWidth={2.6} />}
-                                </button>
-                            </li>
-                        ))}
-                    </motion.ul>
-                )}
-            </AnimatePresence>
-        </div>
-    );
+    return <SeletorIdioma idioma={idioma} onTrocar={trocar} rotulo={t.idioma} />;
 }
 
 /* ---------- Cabeçalho ---------- */
@@ -243,7 +172,7 @@ function Cabecalho() {
                         <WhatsAppIcon className="w-4 h-4" />
                         {t.faleConosco}
                     </a>
-                    <SeletorIdioma />
+                    <SeletorAtual />
                 </div>
             </div>
             <motion.div
@@ -769,7 +698,7 @@ function Catalogo() {
 /* ---------- USA Tour ---------- */
 
 function Tour() {
-    const { t } = useIdioma();
+    const { idioma, t } = useIdioma();
     return (
         <section id="tour" className="relative overflow-hidden py-16 sm:py-24 md:py-28 scroll-mt-16">
             <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-mm-orange/10 blur-[120px]" />
@@ -802,7 +731,7 @@ function Tour() {
                             <span className="text-mm-orange text-[0.5em] align-top mr-1">R$</span>{t.preco}
                         </p>
                         <Link
-                            href={CAMPANHA}
+                            href={comIdioma(CAMPANHA, idioma)}
                             className="group inline-flex items-center gap-3 bg-mm-orange text-black px-6 py-3.5 font-racing font-black italic uppercase text-lg tracking-wide hover:bg-white transition-colors tactical-notch"
                         >
                             <ShoppingBag className="w-5 h-5" strokeWidth={2.4} />
@@ -921,40 +850,10 @@ function Rodape() {
     );
 }
 
+const TITULOS = { pt: TEXTOS.pt.tituloPagina, en: TEXTOS.en.tituloPagina, es: TEXTOS.es.tituloPagina };
+
 export default function Mc177CatalogoPage() {
-    const [idioma, setIdioma] = useState<Idioma>('pt');
-
-    // Idioma inicial: ?lang= na URL, depois a última escolha salva, depois o idioma do navegador.
-    useEffect(() => {
-        const daUrl = new URLSearchParams(window.location.search).get('lang');
-        let salvo: string | null = null;
-        try {
-            salvo = localStorage.getItem(CHAVE_IDIOMA);
-        } catch {}
-        const doNavegador = navigator.language?.slice(0, 2).toLowerCase();
-        const inicial = ehIdioma(daUrl) ? daUrl : ehIdioma(salvo) ? salvo : ehIdioma(doNavegador) ? doNavegador : 'pt';
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (inicial !== 'pt') setIdioma(inicial);
-    }, []);
-
-    useEffect(() => {
-        const info = IDIOMAS.find((i) => i.id === idioma)!;
-        document.documentElement.lang = info.html;
-        document.title = TEXTOS[idioma].tituloPagina;
-    }, [idioma]);
-
-    const trocar = useCallback((novo: Idioma) => {
-        setIdioma(novo);
-        try {
-            localStorage.setItem(CHAVE_IDIOMA, novo);
-        } catch {}
-        const url = new URL(window.location.href);
-        if (novo === 'pt') url.searchParams.delete('lang');
-        else url.searchParams.set('lang', novo);
-        window.history.replaceState(null, '', url);
-    }, []);
-
-    const info = IDIOMAS.find((i) => i.id === idioma)!;
+    const { idioma, trocar, info } = useIdiomaMc177(TITULOS);
 
     return (
         <IdiomaCtx.Provider value={{ idioma, t: TEXTOS[idioma], locale: info.locale, trocar }}>

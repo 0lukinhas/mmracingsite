@@ -1,7 +1,8 @@
 // Catálogo de peças da página /mc177catalogo, em português, inglês e espanhol.
 // Para editar um produto, altere só o texto do idioma aqui: a página monta o card e a ficha completa sozinha.
 
-export type Idioma = 'pt' | 'en' | 'es';
+import type { Idioma } from '@/components/mc177/idioma';
+export type { Idioma };
 export type Categoria = 'Motor' | 'Embreagem';
 
 export type Secao =

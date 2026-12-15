@@ -1,13 +1,9 @@
 // Textos fixos da página /mc177catalogo em português, inglês e espanhol.
 // As fichas das peças ficam em ./catalogo.ts.
 
-import type { Categoria, Idioma } from './catalogo';
+import type { Categoria } from './catalogo';
 
-export const IDIOMAS: { id: Idioma; sigla: string; nome: string; locale: string; html: string }[] = [
-    { id: 'pt', sigla: 'PT', nome: 'Português', locale: 'pt-BR', html: 'pt-BR' },
-    { id: 'en', sigla: 'EN', nome: 'English', locale: 'en-US', html: 'en' },
-    { id: 'es', sigla: 'ES', nome: 'Español', locale: 'es-ES', html: 'es' },
-];
+export { IDIOMAS } from '@/components/mc177/idioma';
 
 export const TEXTOS = {
     pt: {
