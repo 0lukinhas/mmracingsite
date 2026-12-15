@@ -17,10 +17,10 @@ const body = Chakra_Petch({
 });
 
 export const metadata: Metadata = {
-    title: 'Projeto de Recorde - Performance Parts | Malton Coimbra',
+    title: 'MM Motorsport - Performance Parts | Malton Coimbra 177',
     description: 'Conheça Malton Coimbra, o recorde do Civic 177 e o catálogo de peças de competição da MM Motorsport.',
     openGraph: {
-        title: 'Projeto de Recorde - Performance Parts | Malton Coimbra',
+        title: 'MM Motorsport - Performance Parts | Malton Coimbra 177',
         description: 'Os componentes do Honda Civic 177, recorde mundial FWD All Motor: 4,659 s a 246 km/h nos 201 m.',
         images: [{ url: '/mc177catalogo/civic.jpg', width: 1024, height: 541, alt: 'Honda Civic 177 na pista de arrancada' }],
     },

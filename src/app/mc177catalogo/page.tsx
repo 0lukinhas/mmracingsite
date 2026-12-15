@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -11,22 +11,31 @@ import {
     useSpring,
     animate,
 } from 'framer-motion';
-import { ArrowRight, ArrowDown, Instagram, Plus, ShoppingBag, Trophy, X } from 'lucide-react';
-import { CATALOGO, type Peca, type Secao } from './catalogo';
+import { ArrowRight, ArrowDown, Check, ExternalLink, Globe, Instagram, Plus, ShoppingBag, Trophy, X } from 'lucide-react';
+import { catalogoEm, type Idioma, type Peca, type Secao } from './catalogo';
+import { IDIOMAS, TEXTOS, type Textos } from './textos';
 
 const WHATSAPP = 'https://wa.me/5548996653706';
 const INSTAGRAM = 'https://www.instagram.com/maltoncoimbra/';
 const CAMPANHA = '/mc177usa#camiseta';
 
+// Vandão Tuning: número tirado do botão de WhatsApp do site oficial dele (vandaotuning.com.br).
+const VANDAO_SITE = 'https://www.vandaotuning.com.br';
+const VANDAO_WHATSAPP = '5545999888843';
 
 const FILTROS = ['Todas', 'Motor', 'Embreagem'] as const;
 type Filtro = (typeof FILTROS)[number];
 
-const consultaUrl = (nome: string) =>
-    `${WHATSAPP}?text=` +
-    encodeURIComponent(
-        `Olá, Malton! Vi o catálogo MC177 e gostaria de consultar preço, disponibilidade e compatibilidade da peça: ${nome}.`
-    );
+const whatsUrl = (base: string, mensagem: string) => `${base}?text=${encodeURIComponent(mensagem)}`;
+
+/* ---------- Idioma ---------- */
+
+const CHAVE_IDIOMA = 'mc177catalogo-idioma';
+const ehIdioma = (v: string | null | undefined): v is Idioma => v === 'pt' || v === 'en' || v === 'es';
+
+type ContextoIdioma = { idioma: Idioma; t: Textos; locale: string; trocar: (i: Idioma) => void };
+const IdiomaCtx = createContext<ContextoIdioma>({ idioma: 'pt', t: TEXTOS.pt, locale: 'pt-BR', trocar: () => {} });
+const useIdioma = () => useContext(IdiomaCtx);
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -67,11 +76,10 @@ function Reveal({
 }
 
 function Contador({ valor, casas = 0, duracao = 1.8 }: { valor: number; casas?: number; duracao?: number }) {
+    const { locale } = useIdioma();
     const ref = useRef<HTMLSpanElement>(null);
     const visivel = useInView(ref, { once: true, margin: '-40px' });
-    const formatar = (v: number) =>
-        v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
-    const [texto, setTexto] = useState(formatar(valor));
+    const [atual, setAtual] = useState(valor);
 
     useEffect(() => {
         if (!visivel) return;
@@ -79,15 +87,14 @@ function Contador({ valor, casas = 0, duracao = 1.8 }: { valor: number; casas?: 
         const controle = animate(0, valor, {
             duration: duracao,
             ease: [0.16, 1, 0.3, 1],
-            onUpdate: (v) => setTexto(formatar(v)),
+            onUpdate: setAtual,
         });
         return () => controle.stop();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visivel]);
+    }, [visivel, valor, duracao]);
 
     return (
         <span ref={ref} className="tabular-nums">
-            {texto}
+            {atual.toLocaleString(locale, { minimumFractionDigits: casas, maximumFractionDigits: casas })}
         </span>
     );
 }
@@ -95,25 +102,101 @@ function Contador({ valor, casas = 0, duracao = 1.8 }: { valor: number; casas?: 
 /* ---------- Marca ---------- */
 
 function Marca({ tamanho = 'md' }: { tamanho?: 'md' | 'lg' }) {
+    const { t } = useIdioma();
     return (
-        <a href="#inicio" className="group inline-flex flex-col leading-none select-none" aria-label="MC177 - início">
+        <a href="#inicio" className="group inline-flex flex-col leading-none select-none" aria-label={t.inicio}>
             <span
-                className={`font-racing font-black italic tracking-tight ${
-                    tamanho === 'lg' ? 'text-4xl' : 'text-[1.7rem] sm:text-3xl'
+                className={`font-racing font-black italic uppercase tracking-tight ${
+                    tamanho === 'lg' ? 'text-4xl' : 'text-[1.2rem] leading-[0.9] sm:text-3xl sm:leading-none'
                 }`}
             >
-                MC<span className="text-mm-orange">177</span>
-            </span>
-            <span className="font-tactical font-bold text-[0.6rem] sm:text-[0.65rem] tracking-[0.22em] text-white/80 mt-1">
-                MM MOTORSPORT
+                <span className="block sm:inline">Malton</span>
+                <span className="sm:ml-[0.25em] whitespace-nowrap">
+                    Coimbra <span className="text-mm-orange">177</span>
+                </span>
             </span>
         </a>
+    );
+}
+
+/* ---------- Seletor de idioma ---------- */
+
+function SeletorIdioma() {
+    const { idioma, trocar, t } = useIdioma();
+    const [aberto, setAberto] = useState(false);
+    const caixa = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!aberto) return;
+        const fora = (e: PointerEvent) => !caixa.current?.contains(e.target as Node) && setAberto(false);
+        const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false);
+        document.addEventListener('pointerdown', fora);
+        document.addEventListener('keydown', tecla);
+        return () => {
+            document.removeEventListener('pointerdown', fora);
+            document.removeEventListener('keydown', tecla);
+        };
+    }, [aberto]);
+
+    const atual = IDIOMAS.find((i) => i.id === idioma)!;
+
+    return (
+        <div ref={caixa} className="relative shrink-0">
+            <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={aberto}
+                aria-label={`${t.idioma}: ${atual.nome}`}
+                onClick={() => setAberto((v) => !v)}
+                className={`inline-flex items-center gap-1.5 border px-2.5 py-2 font-tactical font-bold text-[0.78rem] sm:text-sm tracking-wider transition-colors ${
+                    aberto ? 'border-mm-orange text-mm-orange' : 'border-white/15 text-white/85 hover:border-mm-orange hover:text-mm-orange'
+                }`}
+            >
+                <Globe className="w-4 h-4" strokeWidth={2.2} />
+                {atual.sigla}
+            </button>
+            <AnimatePresence>
+                {aberto && (
+                    <motion.ul
+                        role="menu"
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18 }}
+                        className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[11rem] border border-white/10 border-t-2 border-t-mm-orange bg-[#0d0d0d] py-1 shadow-2xl"
+                    >
+                        {IDIOMAS.map((i) => (
+                            <li key={i.id} role="none">
+                                <button
+                                    type="button"
+                                    role="menuitemradio"
+                                    aria-checked={i.id === idioma}
+                                    lang={i.html}
+                                    onClick={() => {
+                                        trocar(i.id);
+                                        setAberto(false);
+                                    }}
+                                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left font-tactical text-sm transition-colors hover:bg-white/[0.06] ${
+                                        i.id === idioma ? 'text-mm-orange font-bold' : 'text-white/85'
+                                    }`}
+                                >
+                                    <span className="w-6 font-bold tracking-wider">{i.sigla}</span>
+                                    <span className="flex-1">{i.nome}</span>
+                                    {i.id === idioma && <Check className="w-4 h-4" strokeWidth={2.6} />}
+                                </button>
+                            </li>
+                        ))}
+                    </motion.ul>
+                )}
+            </AnimatePresence>
+        </div>
     );
 }
 
 /* ---------- Cabeçalho ---------- */
 
 function Cabecalho() {
+    const { t } = useIdioma();
     const [rolou, setRolou] = useState(false);
     const { scrollYProgress } = useScroll();
     const progresso = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
@@ -135,30 +218,33 @@ function Cabecalho() {
         >
             <div className="mx-auto flex h-16 sm:h-[76px] w-[min(1180px,calc(100%-2rem))] sm:w-[min(1180px,calc(100%-3rem))] items-center justify-between gap-3">
                 <Marca />
-                <nav aria-label="Navegação principal" className="flex items-center gap-4 sm:gap-8 font-tactical font-semibold text-[0.8rem] sm:text-[0.95rem]">
+                <nav aria-label={t.navegacao} className="flex items-center gap-4 sm:gap-8 font-tactical font-semibold text-[0.8rem] sm:text-[0.95rem]">
                     {[
-                        ['#pecas', 'Peças'],
-                        ['#piloto', 'O piloto'],
-                        ['#tour', 'USA Tour 2027'],
+                        ['#pecas', t.nav.pecas],
+                        ['#piloto', t.nav.piloto],
+                        ['#tour', t.nav.tour],
                     ].map(([href, rotulo]) => (
                         <a
                             key={href}
                             href={href}
-                            className="relative py-1 text-white/85 hover:text-white transition-colors after:absolute after:left-0 after:-bottom-0.5 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-mm-orange after:transition-transform after:duration-300 hover:after:scale-x-100 whitespace-nowrap"
+                            className={`${href === '#piloto' ? 'hidden sm:inline' : ''} relative py-1 text-white/85 hover:text-white transition-colors after:absolute after:left-0 after:-bottom-0.5 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-mm-orange after:transition-transform after:duration-300 hover:after:scale-x-100 whitespace-nowrap`}
                         >
                             {rotulo}
                         </a>
                     ))}
                 </nav>
-                <a
-                    href={WHATSAPP}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hidden md:inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 font-tactical font-bold text-sm uppercase tracking-wider hover:border-mm-orange hover:text-mm-orange transition-colors tactical-notch"
-                >
-                    <WhatsAppIcon className="w-4 h-4" />
-                    Fale com a equipe
-                </a>
+                <div className="flex items-center gap-2">
+                    <a
+                        href={WHATSAPP}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hidden md:inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 font-tactical font-bold text-sm uppercase tracking-wider hover:border-mm-orange hover:text-mm-orange transition-colors tactical-notch"
+                    >
+                        <WhatsAppIcon className="w-4 h-4" />
+                        {t.faleConosco}
+                    </a>
+                    <SeletorIdioma />
+                </div>
             </div>
             <motion.div
                 aria-hidden="true"
@@ -172,6 +258,7 @@ function Cabecalho() {
 /* ---------- Hero ---------- */
 
 function Hero() {
+    const { t } = useIdioma();
     return (
         <section aria-labelledby="principal" className="relative isolate overflow-hidden bg-[#050505] md:min-h-[min(88vh,760px)] md:flex md:items-center">
             {/* Foto: em fluxo no celular, fundo inteiro no desktop */}
@@ -183,7 +270,7 @@ function Hero() {
             >
                 <Image
                     src="/mc177catalogo/civic.jpg"
-                    alt="Honda Civic 177 na pista de arrancada"
+                    alt={t.heroAlt}
                     fill
                     priority
                     sizes="100vw"
@@ -213,12 +300,21 @@ function Hero() {
 
                 <h1 id="principal" className="font-racing font-black italic uppercase leading-[0.88] tracking-[-0.01em] text-[clamp(2.25rem,7.4vw,6.2rem)] max-w-[12em] mb-5 sm:mb-6">
                     <motion.span
-                        className="block"
-                        initial={{ opacity: 0, y: 40 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        className="block w-[min(100%,clamp(17rem,44vw,36rem))] -ml-[1.5%] mb-2 sm:mb-3"
+                        initial={{ opacity: 0, x: -40 }}
+                        animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.8, delay: 0.35, ease: EASE }}
                     >
-                        Projeto de <span className="whitespace-nowrap">recorde <span className="text-mm-orange">-</span></span>
+                        <span className="sr-only">MM Motorsport - </span>
+                        <Image
+                            src="/mc177catalogo/mm-motorsport-logo.webp"
+                            alt=""
+                            width={2000}
+                            height={667}
+                            priority
+                            sizes="(min-width: 1024px) 576px, 80vw"
+                            className="block w-full h-auto drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+                        />
                     </motion.span>
                     <motion.span
                         className="block"
@@ -226,7 +322,7 @@ function Hero() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
                     >
-                        Performance parts
+                        {t.heroLinha2}
                     </motion.span>
                 </h1>
 
@@ -236,7 +332,7 @@ function Hero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.7, delay: 0.7, ease: EASE }}
                 >
-                    Conheça e adquira os componentes do projeto que levou o Honda Civic 177 de Malton Coimbra ao recorde mundial FWD All Motor.
+                    {t.heroTexto}
                 </motion.p>
 
                 <motion.div
@@ -248,7 +344,7 @@ function Hero() {
                         href="#pecas"
                         className="group inline-flex items-center gap-3 bg-mm-orange text-black px-6 py-3.5 font-racing font-black italic uppercase text-lg tracking-wide hover:bg-white transition-colors tactical-notch"
                     >
-                        Explorar catálogo
+                        {t.explorar}
                         <ArrowDown className="w-5 h-5 transition-transform group-hover:translate-y-0.5" strokeWidth={2.6} />
                     </a>
                 </motion.div>
@@ -260,13 +356,14 @@ function Hero() {
 /* ---------- Faixa do recorde ---------- */
 
 function Marcas() {
+    const { t } = useIdioma();
     const itens = [
-        { valor: 4.659, casas: 3, unidade: 's', rotulo: 'Tempo de pista' },
-        { valor: 246, casas: 0, unidade: 'km/h', rotulo: 'Velocidade final' },
-        { valor: 201, casas: 0, unidade: 'm', rotulo: 'Distância da prova' },
+        { id: 'tempo', valor: 4.659, casas: 3, unidade: 's', rotulo: t.marcas.tempo },
+        { id: 'velocidade', valor: 246, casas: 0, unidade: 'km/h', rotulo: t.marcas.velocidade },
+        { id: 'distancia', valor: 201, casas: 0, unidade: 'm', rotulo: t.marcas.distancia },
     ];
     return (
-        <div aria-label="Marcas do recorde" className="relative overflow-hidden bg-mm-orange text-black">
+        <div aria-label={t.marcasRotulo} className="relative overflow-hidden bg-mm-orange text-black">
             {/* Listras diagonais de fundo */}
             <div
                 aria-hidden="true"
@@ -285,7 +382,7 @@ function Marcas() {
             <div className="relative mx-auto grid grid-cols-3 w-[min(1180px,100%)]">
                 {itens.map((item, i) => (
                     <motion.div
-                        key={item.rotulo}
+                        key={item.id}
                         className={`px-1.5 py-4 sm:px-4 sm:py-6 text-center ${i > 0 ? 'border-l border-black/20' : ''}`}
                         initial={{ opacity: 0, y: 16 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -311,24 +408,26 @@ function Marcas() {
 /* ---------- Piloto ---------- */
 
 function Piloto() {
+    const { t } = useIdioma();
     return (
         <section id="piloto" className="relative mx-auto w-[min(1180px,calc(100%-2rem))] sm:w-[min(1180px,calc(100%-3rem))] py-16 sm:py-24 md:py-28 grid md:grid-cols-2 gap-10 md:gap-16 items-center scroll-mt-20">
             <div>
                 <Reveal>
-                    <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">O PILOTO E O RECORDE</p>
+                    <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">{t.pilotoChamada}</p>
                     <h2 className="font-racing font-black italic uppercase leading-[0.9] text-[clamp(2.6rem,6vw,4.6rem)] mb-6">
                         Malton Coimbra
                     </h2>
                 </Reveal>
                 <Reveal delay={0.1}>
                     <p className="font-tactical text-white/70 text-[1rem] sm:text-[1.06rem] leading-relaxed mb-5 max-w-[38rem]">
-                        Piloto e preparador brasileiro, Malton tem mais de 15 anos de experiência em mecânica e projetos de alta performance. Ele construiu o Civic 177 do zero e desenvolveu o motor, a transmissão, a suspensão e o acerto do conjunto.
+                        {t.pilotoP1}
                     </p>
                 </Reveal>
                 <Reveal delay={0.18}>
                     <p className="font-tactical text-white/70 text-[1rem] sm:text-[1.06rem] leading-relaxed max-w-[38rem]">
-                        Com um Honda K-Series aspirado, movido a nitrometano e com tração dianteira, o Civic cravou{' '}
-                        <strong className="text-white font-bold bg-mm-orange/15 border-b-2 border-mm-orange px-1">4,659 s a 246 km/h nos 201 m</strong>, marca mundial da categoria FWD All Motor.
+                        {t.pilotoP2a}{' '}
+                        <strong className="text-white font-bold bg-mm-orange/15 border-b-2 border-mm-orange px-1">{t.pilotoRecorde}</strong>
+                        {t.pilotoP2b}
                     </p>
                 </Reveal>
             </div>
@@ -339,7 +438,7 @@ function Piloto() {
                 <div className="group relative overflow-hidden aspect-[4/5] bg-[#111]">
                     <Image
                         src="/mc177catalogo/malton.webp"
-                        alt="Malton Coimbra com o Honda Civic 177"
+                        alt={t.pilotoAlt}
                         fill
                         sizes="(min-width: 768px) 560px, 100vw"
                         className="object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-[1.04]"
@@ -357,6 +456,7 @@ function Piloto() {
 /* ---------- Catálogo ---------- */
 
 function CartaoPeca({ peca, onAbrir }: { peca: Peca; onAbrir: () => void }) {
+    const { t } = useIdioma();
     return (
         <motion.article
             layout
@@ -370,7 +470,7 @@ function CartaoPeca({ peca, onAbrir }: { peca: Peca; onAbrir: () => void }) {
             <button
                 type="button"
                 onClick={onAbrir}
-                aria-label={`Ver ficha completa de ${peca.nome}`}
+                aria-label={t.verFicha(peca.nome)}
                 className="relative block aspect-[4/3] bg-white overflow-hidden cursor-zoom-in"
             >
                 <Image
@@ -381,7 +481,7 @@ function CartaoPeca({ peca, onAbrir }: { peca: Peca; onAbrir: () => void }) {
                     className="object-contain p-5 transition-transform duration-500 group-hover:scale-[1.06]"
                 />
                 <span className="absolute left-0 top-4 bg-black text-mm-orange font-tactical font-bold text-[0.7rem] tracking-[0.18em] uppercase px-3 py-1.5">
-                    {peca.categoria}
+                    {t.filtros[peca.categoria]}
                 </span>
             </button>
 
@@ -394,19 +494,19 @@ function CartaoPeca({ peca, onAbrir }: { peca: Peca; onAbrir: () => void }) {
                     onClick={onAbrir}
                     className="mt-auto flex w-full items-center justify-between border-t border-white/10 py-3.5 font-tactical font-bold uppercase tracking-[0.14em] text-[0.8rem] text-white/90 hover:text-mm-orange transition-colors"
                 >
-                    Ficha técnica completa
+                    {t.fichaCompleta}
                     <Plus className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90 group-hover:text-mm-orange" strokeWidth={2.6} />
                 </button>
 
                 <a
-                    href={consultaUrl(peca.nome)}
+                    href={whatsUrl(WHATSAPP, t.mensagemPeca(peca.nome))}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Consultar ${peca.nome} pelo WhatsApp`}
+                    aria-label={t.consultarAria(peca.nome)}
                     className="mt-2 inline-flex items-center justify-center gap-2.5 bg-mm-orange text-black px-4 py-3 font-tactical font-bold uppercase tracking-wider text-sm hover:bg-[#25D366] transition-colors tactical-notch"
                 >
                     <WhatsAppIcon className="w-[18px] h-[18px]" />
-                    Consultar pelo WhatsApp
+                    {t.consultar}
                 </a>
             </div>
         </motion.article>
@@ -487,6 +587,7 @@ function BlocoSecao({ secao }: { secao: Secao }) {
 }
 
 function FichaCompleta({ peca, onFechar }: { peca: Peca; onFechar: () => void }) {
+    const { t } = useIdioma();
     const fecharRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
@@ -524,7 +625,7 @@ function FichaCompleta({ peca, onFechar }: { peca: Peca; onFechar: () => void })
                     ref={fecharRef}
                     type="button"
                     onClick={onFechar}
-                    aria-label="Fechar ficha"
+                    aria-label={t.fecharFicha}
                     className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center bg-black text-white border border-white/15 hover:bg-mm-orange hover:text-black hover:border-mm-orange transition-colors"
                 >
                     <X className="w-5 h-5" strokeWidth={2.6} />
@@ -535,11 +636,11 @@ function FichaCompleta({ peca, onFechar }: { peca: Peca; onFechar: () => void })
                         <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[320px] bg-white">
                             <Image src={peca.imagem} alt={peca.nome} fill sizes="(min-width: 768px) 400px, 100vw" className="object-contain p-6" />
                             <span className="absolute left-0 top-4 bg-black text-mm-orange font-tactical font-bold text-[0.7rem] tracking-[0.18em] uppercase px-3 py-1.5">
-                                {peca.categoria}
+                                {t.filtros[peca.categoria]}
                             </span>
                         </div>
                         <div className="p-5 sm:p-7 md:pr-14">
-                            <p className="font-tactical font-bold text-[0.72rem] tracking-[0.2em] text-mm-orange mb-2">FICHA TÉCNICA COMPLETA</p>
+                            <p className="font-tactical font-bold text-[0.72rem] tracking-[0.2em] text-mm-orange uppercase mb-2">{t.fichaCompleta}</p>
                             <h3 id="ficha-titulo" className="font-racing font-black italic uppercase text-[1.9rem] sm:text-[2.4rem] leading-[0.95] mb-4">
                                 {peca.titulo}
                             </h3>
@@ -568,20 +669,20 @@ function FichaCompleta({ peca, onFechar }: { peca: Peca; onFechar: () => void })
 
                 <div className="flex flex-col sm:flex-row gap-2 border-t border-white/10 bg-[#0a0a0a] p-4 sm:px-7">
                     <a
-                        href={consultaUrl(peca.nome)}
+                        href={whatsUrl(WHATSAPP, t.mensagemPeca(peca.nome))}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex flex-1 items-center justify-center gap-2.5 bg-mm-orange text-black px-4 py-3.5 font-tactical font-bold uppercase tracking-wider text-sm hover:bg-[#25D366] transition-colors tactical-notch"
                     >
                         <WhatsAppIcon className="w-[18px] h-[18px]" />
-                        Consultar pelo WhatsApp
+                        {t.consultar}
                     </a>
                     <button
                         type="button"
                         onClick={onFechar}
                         className="hidden sm:inline-flex items-center justify-center px-6 py-3.5 border border-white/15 font-tactical font-bold uppercase tracking-wider text-sm hover:border-white/40 transition-colors"
                     >
-                        Voltar ao catálogo
+                        {t.voltar}
                     </button>
                 </div>
             </motion.div>
@@ -590,11 +691,14 @@ function FichaCompleta({ peca, onFechar }: { peca: Peca; onFechar: () => void })
 }
 
 function Catalogo() {
+    const { idioma, t } = useIdioma();
+    const catalogo = catalogoEm(idioma);
     const [filtro, setFiltro] = useState<Filtro>('Todas');
-    const [aberta, setAberta] = useState<Peca | null>(null);
-    const fechar = useCallback(() => setAberta(null), []);
-    const pecas = CATALOGO.filter((p) => filtro === 'Todas' || p.categoria === filtro);
-    const contar = (f: Filtro) => (f === 'Todas' ? CATALOGO.length : CATALOGO.filter((p) => p.categoria === f).length);
+    const [abertaId, setAbertaId] = useState<string | null>(null);
+    const fechar = useCallback(() => setAbertaId(null), []);
+    const aberta = catalogo.find((p) => p.id === abertaId);
+    const pecas = catalogo.filter((p) => filtro === 'Todas' || p.categoria === filtro);
+    const contar = (f: Filtro) => (f === 'Todas' ? catalogo.length : catalogo.filter((p) => p.categoria === f).length);
 
     return (
         <section id="pecas" className="relative bg-[#0a0a0a] border-y border-white/[0.07] py-16 sm:py-24 scroll-mt-16">
@@ -609,17 +713,17 @@ function Catalogo() {
             />
             <div className="relative mx-auto w-[min(1180px,calc(100%-2rem))] sm:w-[min(1180px,calc(100%-3rem))]">
                 <Reveal>
-                    <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">CATÁLOGO</p>
+                    <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">{t.catalogoChamada}</p>
                     <h2 className="font-racing font-black italic uppercase leading-[0.9] text-[clamp(2.6rem,6vw,4.6rem)] mb-4">
-                        Peças de competição
+                        {t.catalogoTitulo}
                     </h2>
                     <p className="font-tactical text-white/65 text-[1rem] sm:text-[1.06rem] max-w-[34rem]">
-                        Consulte valores, disponibilidade e compatibilidade com a equipe.
+                        {t.catalogoTexto}
                     </p>
                 </Reveal>
 
                 <Reveal delay={0.1}>
-                    <div role="group" aria-label="Filtrar por aplicação" className="flex flex-wrap gap-1.5 sm:gap-2 my-8">
+                    <div role="group" aria-label={t.filtrarPor} className="flex flex-wrap gap-1.5 sm:gap-2 my-8">
                         {FILTROS.map((f) => {
                             const ativo = filtro === f;
                             return (
@@ -641,7 +745,7 @@ function Catalogo() {
                                             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                                         />
                                     )}
-                                    <span className="relative">{f}</span>
+                                    <span className="relative">{t.filtros[f]}</span>
                                     <span className={`relative text-[0.7rem] ${ativo ? 'text-black/70' : 'text-white/40'}`}>{contar(f)}</span>
                                 </button>
                             );
@@ -652,12 +756,12 @@ function Catalogo() {
                 <motion.div layout className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 items-stretch" aria-live="polite">
                     <AnimatePresence mode="popLayout">
                         {pecas.map((peca) => (
-                            <CartaoPeca key={peca.nome} peca={peca} onAbrir={() => setAberta(peca)} />
+                            <CartaoPeca key={peca.id} peca={peca} onAbrir={() => setAbertaId(peca.id)} />
                         ))}
                     </AnimatePresence>
                 </motion.div>
             </div>
-            <AnimatePresence>{aberta && <FichaCompleta key={aberta.nome} peca={aberta} onFechar={fechar} />}</AnimatePresence>
+            <AnimatePresence>{aberta && <FichaCompleta key={aberta.id} peca={aberta} onFechar={fechar} />}</AnimatePresence>
         </section>
     );
 }
@@ -665,6 +769,7 @@ function Catalogo() {
 /* ---------- USA Tour ---------- */
 
 function Tour() {
+    const { t } = useIdioma();
     return (
         <section id="tour" className="relative overflow-hidden py-16 sm:py-24 md:py-28 scroll-mt-16">
             <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-mm-orange/10 blur-[120px]" />
@@ -673,7 +778,7 @@ function Tour() {
                     <div className="group relative aspect-[859/1024] max-h-[36rem] mx-auto overflow-hidden bg-[#141414] border border-white/10">
                         <Image
                             src="/mc177catalogo/camiseta.jpg"
-                            alt="Frente e costas da camiseta oficial USA Tour 2027"
+                            alt={t.tourAlt}
                             fill
                             sizes="(min-width: 768px) 520px, 100vw"
                             className="object-contain transition-transform duration-700 group-hover:scale-[1.03]"
@@ -682,28 +787,98 @@ function Tour() {
                 </Reveal>
                 <div className="order-1 md:order-2">
                     <Reveal>
-                        <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">CAMPANHA OFICIAL</p>
+                        <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">{t.tourChamada}</p>
                         <h2 className="font-racing font-black italic uppercase leading-[0.9] text-[clamp(2.6rem,6vw,4.6rem)] mb-6">
                             USA Tour 2027
                         </h2>
                     </Reveal>
                     <Reveal delay={0.1}>
                         <p className="font-tactical text-white/70 text-[1rem] sm:text-[1.06rem] leading-relaxed mb-7 max-w-[36rem]">
-                            Apoie a ida do Civic 177 às pistas dos Estados Unidos. A renda da camiseta oficial é revertida para a campanha. A meta de Malton é baixar para a casa dos 7 segundos nos 402 metros.
+                            {t.tourTexto}
                         </p>
                     </Reveal>
                     <Reveal delay={0.18}>
                         <p className="font-racing font-black italic text-5xl sm:text-6xl leading-none mb-7">
-                            <span className="text-mm-orange text-[0.5em] align-top mr-1">R$</span>99,90
+                            <span className="text-mm-orange text-[0.5em] align-top mr-1">R$</span>{t.preco}
                         </p>
                         <Link
                             href={CAMPANHA}
                             className="group inline-flex items-center gap-3 bg-mm-orange text-black px-6 py-3.5 font-racing font-black italic uppercase text-lg tracking-wide hover:bg-white transition-colors tactical-notch"
                         >
                             <ShoppingBag className="w-5 h-5" strokeWidth={2.4} />
-                            Comprar camiseta oficial
+                            {t.comprar}
                             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" strokeWidth={2.6} />
                         </Link>
+                    </Reveal>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/* ---------- Vandão Tuning ---------- */
+
+function Vandao() {
+    const { t } = useIdioma();
+    return (
+        <section id="vandao" aria-labelledby="vandao-titulo" className="relative overflow-hidden border-t border-white/[0.07] bg-[#0a0a0a] py-16 sm:py-20 scroll-mt-16">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                style={{ backgroundImage: 'repeating-linear-gradient(-55deg, #fff 0 1px, transparent 1px 16px)' }}
+            />
+            <div className="relative mx-auto w-[min(1180px,calc(100%-2rem))] sm:w-[min(1180px,calc(100%-3rem))] grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 md:gap-16 items-center">
+                <Reveal y={30}>
+                    <a
+                        href={VANDAO_SITE}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Vandão Tuning - ${t.vandaoSite}`}
+                        className="group relative block border border-white/10 bg-[#050505] px-8 py-10 sm:px-12 sm:py-14 hover:border-mm-orange/60 transition-colors"
+                    >
+                        <span aria-hidden="true" className="absolute -top-px -left-px w-16 h-16 border-t-[3px] border-l-[3px] border-mm-orange" />
+                        <span aria-hidden="true" className="absolute -bottom-px -right-px w-16 h-16 border-b-[3px] border-r-[3px] border-mm-orange" />
+                        <Image
+                            src="/mc177catalogo/vandao-tuning-logo.png"
+                            alt="Vandão Tuning"
+                            width={2504}
+                            height={1000}
+                            sizes="(min-width: 768px) 420px, 80vw"
+                            className="mx-auto w-full max-w-[26rem] h-auto transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                    </a>
+                </Reveal>
+                <div>
+                    <Reveal>
+                        <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">{t.vandaoChamada}</p>
+                        <h2 id="vandao-titulo" className="font-racing font-black italic uppercase leading-[0.9] text-[clamp(2.4rem,5.4vw,4.2rem)] mb-5">
+                            {t.vandaoTitulo}
+                        </h2>
+                    </Reveal>
+                    <Reveal delay={0.1}>
+                        <p className="font-tactical text-white/70 text-[1rem] sm:text-[1.06rem] leading-relaxed mb-7 max-w-[36rem]">{t.vandaoTexto}</p>
+                    </Reveal>
+                    <Reveal delay={0.18}>
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <a
+                                href={VANDAO_SITE}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group inline-flex items-center justify-center gap-3 bg-mm-orange text-black px-6 py-3.5 font-racing font-black italic uppercase text-lg tracking-wide hover:bg-white transition-colors tactical-notch"
+                            >
+                                {t.vandaoSite}
+                                <ExternalLink className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2.4} />
+                            </a>
+                            <a
+                                href={whatsUrl(`https://wa.me/${VANDAO_WHATSAPP}`, t.vandaoMensagem)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2.5 border border-white/15 px-6 py-3.5 font-tactical font-bold uppercase tracking-wider text-sm transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-black"
+                            >
+                                <WhatsAppIcon className="w-5 h-5" />
+                                {t.vandaoWhats}
+                            </a>
+                        </div>
                     </Reveal>
                 </div>
             </div>
@@ -747,17 +922,54 @@ function Rodape() {
 }
 
 export default function Mc177CatalogoPage() {
+    const [idioma, setIdioma] = useState<Idioma>('pt');
+
+    // Idioma inicial: ?lang= na URL, depois a última escolha salva, depois o idioma do navegador.
+    useEffect(() => {
+        const daUrl = new URLSearchParams(window.location.search).get('lang');
+        let salvo: string | null = null;
+        try {
+            salvo = localStorage.getItem(CHAVE_IDIOMA);
+        } catch {}
+        const doNavegador = navigator.language?.slice(0, 2).toLowerCase();
+        const inicial = ehIdioma(daUrl) ? daUrl : ehIdioma(salvo) ? salvo : ehIdioma(doNavegador) ? doNavegador : 'pt';
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (inicial !== 'pt') setIdioma(inicial);
+    }, []);
+
+    useEffect(() => {
+        const info = IDIOMAS.find((i) => i.id === idioma)!;
+        document.documentElement.lang = info.html;
+        document.title = TEXTOS[idioma].tituloPagina;
+    }, [idioma]);
+
+    const trocar = useCallback((novo: Idioma) => {
+        setIdioma(novo);
+        try {
+            localStorage.setItem(CHAVE_IDIOMA, novo);
+        } catch {}
+        const url = new URL(window.location.href);
+        if (novo === 'pt') url.searchParams.delete('lang');
+        else url.searchParams.set('lang', novo);
+        window.history.replaceState(null, '', url);
+    }, []);
+
+    const info = IDIOMAS.find((i) => i.id === idioma)!;
+
     return (
-        <div className="min-h-screen bg-[#050505] text-white antialiased">
-            <Cabecalho />
-            <main id="inicio">
-                <Hero />
-                <Marcas />
-                <Piloto />
-                <Catalogo />
-                <Tour />
-            </main>
-            <Rodape />
-        </div>
+        <IdiomaCtx.Provider value={{ idioma, t: TEXTOS[idioma], locale: info.locale, trocar }}>
+            <div lang={info.html} className="min-h-screen bg-[#050505] text-white antialiased">
+                <Cabecalho />
+                <main id="inicio">
+                    <Hero />
+                    <Marcas />
+                    <Piloto />
+                    <Catalogo />
+                    <Tour />
+                    <Vandao />
+                </main>
+                <Rodape />
+            </div>
+        </IdiomaCtx.Provider>
     );
 }
