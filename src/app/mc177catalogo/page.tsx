@@ -359,6 +359,45 @@ function Piloto() {
                         {t.pilotoP2b}
                     </p>
                 </Reveal>
+                <Reveal delay={0.26}>
+                    <div className="mt-7 flex max-w-[38rem] flex-wrap items-center gap-x-5 gap-y-3 border-l-[3px] border-mm-orange bg-white/[0.04] px-4 py-3.5">
+                        <a href={VANDAO_SITE} target="_blank" rel="noopener noreferrer" aria-label="Vandão Tuning" className="shrink-0 transition-opacity hover:opacity-80">
+                            <Image
+                                src="/mc177catalogo/vandao-tuning-logo.png"
+                                alt="Vandão Tuning"
+                                width={2504}
+                                height={1000}
+                                sizes="120px"
+                                className="h-9 sm:h-10 w-auto"
+                            />
+                        </a>
+                        <div className="min-w-0 flex-1 basis-56">
+                            <p className="font-tactical text-[0.92rem] leading-snug text-white/75">
+                                {t.vandaoNota} <strong className="font-bold text-white">Vandão Tuning</strong>.
+                            </p>
+                            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-tactical text-[0.8rem] font-bold uppercase tracking-wider">
+                                <a
+                                    href={VANDAO_SITE}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-mm-orange hover:text-white transition-colors"
+                                >
+                                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={2.4} />
+                                    {t.vandaoSite}
+                                </a>
+                                <a
+                                    href={whatsUrl(`https://wa.me/${VANDAO_WHATSAPP}`, t.vandaoMensagem)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-mm-orange hover:text-[#25D366] transition-colors"
+                                >
+                                    <WhatsAppIcon className="w-3.5 h-3.5" />
+                                    {t.vandaoWhats}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </Reveal>
             </div>
 
             <Reveal delay={0.1} y={40} className="relative w-full max-w-[30rem] mx-auto md:mr-0">
@@ -745,76 +784,6 @@ function Tour() {
     );
 }
 
-/* ---------- Vandão Tuning ---------- */
-
-function Vandao() {
-    const { t } = useIdioma();
-    return (
-        <section id="vandao" aria-labelledby="vandao-titulo" className="relative overflow-hidden border-t border-white/[0.07] bg-[#0a0a0a] py-16 sm:py-20 scroll-mt-16">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.06]"
-                style={{ backgroundImage: 'repeating-linear-gradient(-55deg, #fff 0 1px, transparent 1px 16px)' }}
-            />
-            <div className="relative mx-auto w-[min(1180px,calc(100%-2rem))] sm:w-[min(1180px,calc(100%-3rem))] grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 md:gap-16 items-center">
-                <Reveal y={30}>
-                    <a
-                        href={VANDAO_SITE}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Vandão Tuning - ${t.vandaoSite}`}
-                        className="group relative block border border-white/10 bg-[#050505] px-8 py-10 sm:px-12 sm:py-14 hover:border-mm-orange/60 transition-colors"
-                    >
-                        <span aria-hidden="true" className="absolute -top-px -left-px w-16 h-16 border-t-[3px] border-l-[3px] border-mm-orange" />
-                        <span aria-hidden="true" className="absolute -bottom-px -right-px w-16 h-16 border-b-[3px] border-r-[3px] border-mm-orange" />
-                        <Image
-                            src="/mc177catalogo/vandao-tuning-logo.png"
-                            alt="Vandão Tuning"
-                            width={2504}
-                            height={1000}
-                            sizes="(min-width: 768px) 420px, 80vw"
-                            className="mx-auto w-full max-w-[26rem] h-auto transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                    </a>
-                </Reveal>
-                <div>
-                    <Reveal>
-                        <p className="font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-3">{t.vandaoChamada}</p>
-                        <h2 id="vandao-titulo" className="font-racing font-black italic uppercase leading-[0.9] text-[clamp(2.4rem,5.4vw,4.2rem)] mb-5">
-                            {t.vandaoTitulo}
-                        </h2>
-                    </Reveal>
-                    <Reveal delay={0.1}>
-                        <p className="font-tactical text-white/70 text-[1rem] sm:text-[1.06rem] leading-relaxed mb-7 max-w-[36rem]">{t.vandaoTexto}</p>
-                    </Reveal>
-                    <Reveal delay={0.18}>
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            <a
-                                href={VANDAO_SITE}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group inline-flex items-center justify-center gap-3 bg-mm-orange text-black px-6 py-3.5 font-racing font-black italic uppercase text-lg tracking-wide hover:bg-white transition-colors tactical-notch"
-                            >
-                                {t.vandaoSite}
-                                <ExternalLink className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2.4} />
-                            </a>
-                            <a
-                                href={whatsUrl(`https://wa.me/${VANDAO_WHATSAPP}`, t.vandaoMensagem)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2.5 border border-white/15 px-6 py-3.5 font-tactical font-bold uppercase tracking-wider text-sm transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-black"
-                            >
-                                <WhatsAppIcon className="w-5 h-5" />
-                                {t.vandaoWhats}
-                            </a>
-                        </div>
-                    </Reveal>
-                </div>
-            </div>
-        </section>
-    );
-}
-
 /* ---------- Rodapé ---------- */
 
 function Rodape() {
@@ -865,7 +834,6 @@ export default function Mc177CatalogoPage() {
                     <Piloto />
                     <Catalogo />
                     <Tour />
-                    <Vandao />
                 </main>
                 <Rodape />
             </div>

@@ -46,12 +46,9 @@ export const TEXTOS = {
         tourAlt: 'Frente e costas da camiseta oficial USA Tour 2027',
         preco: '99,90',
         comprar: 'Comprar camiseta oficial',
-        vandaoChamada: 'TUNAGEM E ACERTO',
-        vandaoTitulo: 'Acerto de recordista',
-        vandaoTexto:
-            'Toda a tunagem e o acerto do Civic 177 foram feitos pela Vandão Tuning, o mesmo trabalho por trás do Honda aspirado mais rápido do mundo. Quer esse nível de acerto no seu projeto?',
-        vandaoSite: 'Acessar o site',
-        vandaoWhats: 'Falar com a Vandão',
+        vandaoNota: 'Tunagem e acerto do Civic 177 feitos pela',
+        vandaoSite: 'Site',
+        vandaoWhats: 'WhatsApp',
         vandaoMensagem: 'Olá, Vandão! Vim pelo site do Malton Coimbra 177 e gostaria de ver uma tunagem para o meu projeto.',
     },
     en: {
@@ -94,12 +91,9 @@ export const TEXTOS = {
         tourAlt: 'Front and back of the official USA Tour 2027 t-shirt',
         preco: '99.90',
         comprar: 'Buy the official t-shirt',
-        vandaoChamada: 'TUNING AND SETUP',
-        vandaoTitulo: 'Record-setting tune',
-        vandaoTexto:
-            'All the tuning and setup of the Civic 177 was done by Vandão Tuning, the same work behind the fastest naturally aspirated Honda in the world. Want that level of tuning on your project?',
-        vandaoSite: 'Visit the website',
-        vandaoWhats: 'Talk to Vandão',
+        vandaoNota: 'Civic 177 tuning and setup by',
+        vandaoSite: 'Website',
+        vandaoWhats: 'WhatsApp',
         vandaoMensagem: 'Hi, Vandão! I came from Malton Coimbra 177’s website and would like to talk about a tune for my project.',
     },
     es: {
@@ -142,12 +136,9 @@ export const TEXTOS = {
         tourAlt: 'Frente y espalda de la camiseta oficial USA Tour 2027',
         preco: '99,90',
         comprar: 'Comprar camiseta oficial',
-        vandaoChamada: 'TUNING Y PUESTA A PUNTO',
-        vandaoTitulo: 'Puesta a punto de récord',
-        vandaoTexto:
-            'Todo el tuning y la puesta a punto del Civic 177 fueron realizados por Vandão Tuning, el mismo trabajo detrás del Honda atmosférico más rápido del mundo. ¿Quieres ese nivel en tu proyecto?',
-        vandaoSite: 'Visitar el sitio',
-        vandaoWhats: 'Hablar con Vandão',
+        vandaoNota: 'Tuning y puesta a punto del Civic 177 por',
+        vandaoSite: 'Sitio web',
+        vandaoWhats: 'WhatsApp',
         vandaoMensagem: '¡Hola, Vandão! Vengo del sitio de Malton Coimbra 177 y me gustaría ver un tuning para mi proyecto.',
     },
 };
