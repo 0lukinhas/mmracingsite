@@ -210,18 +210,6 @@ function Hero() {
             </div>
 
             <div className="mx-auto w-[min(1180px,calc(100%-2rem))] sm:w-[min(1180px,calc(100%-3rem))] pt-6 pb-10 md:py-24">
-                <motion.p
-                    className="inline-flex items-center gap-2 font-tactical font-bold text-[0.78rem] sm:text-sm tracking-[0.2em] text-mm-orange mb-4"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.6, delay: 0.25, ease: EASE }}
-                >
-                    <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-mm-orange opacity-75 animate-ping" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-mm-orange" />
-                    </span>
-                    MM MOTORSPORT / ARRANCADA
-                </motion.p>
 
                 <h1 id="principal" className="font-racing font-black italic uppercase leading-[0.88] tracking-[-0.01em] text-[clamp(2.25rem,7.4vw,6.2rem)] max-w-[12em] mb-5 sm:mb-6">
                     <motion.span

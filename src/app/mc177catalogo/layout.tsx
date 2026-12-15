@@ -30,7 +30,8 @@ export const viewport = { themeColor: '#050505' };
 
 // As fontes vêm pelo next/font para não depender do @import do globals.css.
 const escopoFontes = `
-.mc177{font-family:var(--mc-body),sans-serif}
+/* Laranja das latas MM: Pantone 1665 C */
+.mc177{font-family:var(--mc-body),sans-serif;--color-mm-orange:#DC4405;--color-mm-orange-hover:#B83A04}
 .mc177 .font-racing{font-family:var(--mc-display),'Barlow Condensed',sans-serif}
 .mc177 .font-tactical{font-family:var(--mc-body),'Chakra Petch',sans-serif}
 html:has(.mc177){scroll-behavior:smooth}
