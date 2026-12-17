@@ -456,6 +456,7 @@ function CartaoPeca({ peca, onAbrir }: { peca: Peca; onAbrir: () => void }) {
             <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <h3 className="font-racing font-black italic uppercase text-[1.6rem] leading-[1] mb-3">{peca.nome}</h3>
                 <p className="font-tactical text-white/65 text-[0.95rem] leading-relaxed mb-5">{peca.resumo}</p>
+                <Preco peca={peca} />
 
                 <button
                     type="button"
@@ -478,6 +479,27 @@ function CartaoPeca({ peca, onAbrir }: { peca: Peca; onAbrir: () => void }) {
                 </a>
             </div>
         </motion.article>
+    );
+}
+
+function Preco({ peca, grande = false }: { peca: Peca; grande?: boolean }) {
+    const { idioma, t } = useIdioma();
+    const valor = peca.aPartirDe?.toLocaleString(idioma === 'en' ? 'en-US' : 'pt-BR');
+    return (
+        <div className="mb-4">
+            {valor ? (
+                <p className="flex items-baseline gap-2 leading-none">
+                    <span className="font-tactical font-semibold uppercase tracking-wider text-[0.72rem] text-white/50">{t.aPartirDe}</span>
+                    <span className={`font-racing font-black italic text-mm-orange ${grande ? 'text-[2rem]' : 'text-[1.7rem]'}`}>
+                        <span className="text-[0.6em] mr-0.5">R$</span>
+                        {valor}
+                    </span>
+                </p>
+            ) : (
+                <p className="font-tactical font-bold uppercase tracking-wider text-[0.8rem] text-white/80">{t.sobConsulta}</p>
+            )}
+            <p className="mt-1.5 font-tactical text-[0.8rem] text-white/45">{t.consulteProjeto}</p>
+        </div>
     );
 }
 
@@ -518,6 +540,37 @@ function BlocoSecao({ secao }: { secao: Secao }) {
                         </div>
                     ))}
                 </dl>
+            </section>
+        );
+    }
+    if (secao.tipo === 'grade') {
+        return (
+            <section>
+                <TituloSecao>{secao.titulo}</TituloSecao>
+                <div className="overflow-x-auto border border-white/10">
+                    <table className="w-full border-collapse text-left font-tactical">
+                        <thead>
+                            <tr className="bg-mm-orange text-black">
+                                {secao.colunas.map((c) => (
+                                    <th key={c} scope="col" className="px-2 sm:px-3 py-2.5 align-bottom font-bold uppercase tracking-wide sm:tracking-wider text-[0.64rem] sm:text-[0.72rem] leading-tight">
+                                        {c}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/10">
+                            {secao.linhas.map((linha) => (
+                                <tr key={linha.join('|')} className="odd:bg-white/[0.03]">
+                                    {linha.map((celula, k) => (
+                                        <td key={k} className={`px-2 sm:px-3 py-2.5 text-[0.8rem] sm:text-[0.92rem] whitespace-nowrap ${k === linha.length - 1 ? 'font-bold text-white' : 'text-white/80'}`}>
+                                            {celula}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </section>
         );
     }
@@ -612,6 +665,7 @@ function FichaCompleta({ peca, onFechar }: { peca: Peca; onFechar: () => void })
                             <h3 id="ficha-titulo" className="font-racing font-black italic uppercase text-[1.9rem] sm:text-[2.4rem] leading-[0.95] mb-4">
                                 {peca.titulo}
                             </h3>
+                            <Preco peca={peca} grande />
                             {peca.chamada && (
                                 <p className="font-tactical font-semibold text-[0.98rem] text-white leading-snug border-l-[3px] border-mm-orange pl-3 mb-4">
                                     {peca.chamada}

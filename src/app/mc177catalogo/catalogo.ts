@@ -9,12 +9,15 @@ export type Secao =
     | { tipo: 'lista'; titulo: string; itens: string[] }
     | { tipo: 'texto'; titulo?: string; paragrafos: string[]; destaque?: boolean }
     | { tipo: 'tabela'; titulo?: string; linhas: [string, string][] }
+    | { tipo: 'grade'; titulo: string; colunas: string[]; linhas: string[][] }
     | { tipo: 'resultados'; titulo: string; recorde: string; marcas: { rotulo: string; valor: string }[] };
 
 export interface Peca {
     id: IdPeca;
     categoria: Categoria;
     imagem: string;
+    /** Preço de referência em reais, exibido como "a partir de" */
+    aPartirDe?: number;
     /** Nome curto exibido no card */
     nome: string;
     /** Título completo exibido na ficha */
@@ -28,17 +31,21 @@ export interface Peca {
     fechamento: string;
 }
 
-type IdPeca = 'bielas' | 'lockup' | 'embreagem' | 'junta' | 'pinos' | 'virabrequim' | 'comandos';
-type Conteudo = Omit<Peca, 'id' | 'categoria' | 'imagem'>;
+type IdPeca = 'bielas' | 'lockup' | 'embreagem' | 'stage1' | 'stage2' | 'junta' | 'pinos' | 'virabrequim' | 'comandos' | 'carter';
+type Conteudo = Omit<Peca, 'id' | 'categoria' | 'imagem' | 'aPartirDe'>;
 
-const BASE: { id: IdPeca; categoria: Categoria; imagem: string }[] = [
-    { id: 'bielas', categoria: 'Motor', imagem: '/mc177catalogo/bielas-mtr.jpg' },
-    { id: 'lockup', categoria: 'Embreagem', imagem: '/mc177catalogo/lockup-gen-2.jpg' },
+// Preços "a partir de" informados pela equipe (em reais). Sem preço, o card mostra só "consulte".
+const BASE: { id: IdPeca; categoria: Categoria; imagem: string; aPartirDe?: number }[] = [
+    { id: 'bielas', categoria: 'Motor', imagem: '/mc177catalogo/bielas-mtr.jpg', aPartirDe: 6800 },
+    { id: 'lockup', categoria: 'Embreagem', imagem: '/mc177catalogo/lockup-gen-2.jpg', aPartirDe: 4690 },
     { id: 'embreagem', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-ceramic-power.jpg' },
+    { id: 'stage1', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage1.webp' },
+    { id: 'stage2', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage2.webp' },
     { id: 'junta', categoria: 'Motor', imagem: '/mc177catalogo/junta-compe.jpg' },
-    { id: 'pinos', categoria: 'Motor', imagem: '/mc177catalogo/pinos-tp1.jpg' },
-    { id: 'virabrequim', categoria: 'Motor', imagem: '/mc177catalogo/virabrequim-4340.jpg' },
+    { id: 'pinos', categoria: 'Motor', imagem: '/mc177catalogo/pinos-tp1.jpg', aPartirDe: 3500 },
+    { id: 'virabrequim', categoria: 'Motor', imagem: '/mc177catalogo/virabrequim-4340.jpg', aPartirDe: 22000 },
     { id: 'comandos', categoria: 'Motor', imagem: '/mc177catalogo/comandos-mm.jpg' },
+    { id: 'carter', categoria: 'Motor', imagem: '/mc177catalogo/carter-seco-colloc.webp' },
 ];
 
 /* =========================== PORTUGUÊS =========================== */
@@ -184,6 +191,102 @@ const PT: Record<IdPeca, Conteudo> = {
         ],
         fechamento: 'Ceramic Power – Tecnologia brasileira, precisão nas largadas e desempenho comprovado por recordes mundiais.',
     },
+    stage1: {
+        nome: 'Embreagem Xtreme Series Stage 1',
+        titulo: 'Embreagem Xtreme Series Stage 1 – Até 1.800 HP',
+        resumo: 'Embreagem de 2 ou 3 discos com pré-carga ajustável por fora, para arrancada, street e drift.',
+        introducao: [
+            'Desenvolvida para veículos de alta performance, a embreagem Xtreme Series Stage 1 oferece excelente capacidade de transmissão de torque, resistência e controle, sendo ideal para projetos de arrancada, street performance e drift.',
+            'Fabricada em alumínio billet 7075-T6, com volante em aço 4140, proporciona alta resistência mecânica e confiabilidade em condições extremas de utilização.',
+            'Seu sistema de pré-carga ajustável permite controlar o deslizamento da embreagem, melhorar a tração e prolongar a vida útil dos discos. O ajuste pode ser realizado externamente, sem a necessidade de remover a caixa de câmbio.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Principais características e benefícios',
+                itens: [
+                    'Pré-carga ajustável externamente.',
+                    'Acionamento progressivo do pedal.',
+                    'Maior controle do deslizamento nas largadas.',
+                    'Disponível em versões de 2 e 3 discos.',
+                    'Diâmetros de 190 mm e 250 mm.',
+                    'Platô em alumínio billet 7075-T6.',
+                    'Volante em aço 4140.',
+                    'Discos de ferro sinterizado para arrancada.',
+                    'Discos de cerâmica para street performance e drift.',
+                    'Peso do conjunto entre 10 e 25,4 kg, dependendo da configuração.',
+                ],
+            },
+            {
+                tipo: 'grade',
+                titulo: 'Especificações técnicas',
+                colunas: ['Diâmetro', 'Discos', 'Torque máximo', 'Potência máxima'],
+                linhas: [
+                    ['190 mm', '2 discos', '103,7 kgfm', '1.000 HP'],
+                    ['190 mm', '3 discos', '179,7 kgfm', '1.500 HP'],
+                    ['250 mm', '2 discos', '152,1 kgfm', '1.300 HP'],
+                    ['250 mm', '3 discos', '221,2 kgfm', '1.800 HP'],
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: ['Uma solução de alto desempenho para projetos que exigem máxima eficiência na transmissão de potência, facilidade de regulagem e durabilidade, sem abrir mão do controle durante a pilotagem.'],
+            },
+        ],
+        fechamento: 'Alta performance, precisão nos ajustes e resistência para projetos extremos.',
+    },
+    stage2: {
+        nome: 'Embreagem Centrífuga Stage 2 GEN 2',
+        titulo: 'Embreagem Centrífuga Stage 2 GEN 2 – Até 3.000 HP',
+        resumo: 'Centrífuga de segunda geração com pré-carga ajustável, exclusiva para arrancada, até 3.000 HP.',
+        introducao: [
+            'Desenvolvida exclusivamente para veículos de arrancada de alta performance, a embreagem centrífuga Stage 2 GEN 2 oferece máxima capacidade de transmissão de torque, controle de tração e precisão nos ajustes para projetos de preparação extrema.',
+            'Seu sistema centrífugo ajustável aumenta progressivamente a pressão sobre os discos conforme a rotação do motor, permitindo controlar a transferência de potência durante a largada e ao longo da pista.',
+            'A combinação do sistema centrífugo com a pré-carga ajustável permite adequar o funcionamento da embreagem às diferentes condições de pista, potência e características do veículo.',
+            'Fabricada em alumínio billet 7075-T6, com volante em aço 4140 e discos de ferro sinterizado, oferece alta resistência mecânica e durabilidade em condições severas de competição.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Principais características e benefícios',
+                itens: [
+                    'Sistema centrífugo ajustável de segunda geração (GEN 2).',
+                    'Aumento progressivo da pressão sobre os discos conforme o RPM.',
+                    'Sistema de pré-carga ajustável.',
+                    'Maior controle de deslizamento e tração nas largadas.',
+                    'Regulagem externa, sem necessidade de remover a caixa de câmbio.',
+                    'Acionamento progressivo do pedal.',
+                    'Disponível em versões de 2 e 3 discos.',
+                    'Diâmetros de 190 mm e 250 mm.',
+                    'Platô em alumínio billet 7075-T6.',
+                    'Volante em aço 4140.',
+                    'Discos de ferro sinterizado de alta resistência.',
+                    'Peso do conjunto entre 10 e 24,5 kg, dependendo da configuração.',
+                ],
+            },
+            {
+                tipo: 'grade',
+                titulo: 'Especificações técnicas',
+                colunas: ['Diâmetro', 'Discos', 'Torque máximo', 'Potência máxima'],
+                linhas: [
+                    ['190 mm', '2 discos', '179,7 kgfm', '1.500 HP'],
+                    ['190 mm', '3 discos', '248,9 kgfm', '2.000 HP'],
+                    ['250 mm', '2 discos', '248,9 kgfm', '2.000 HP'],
+                    ['250 mm', '3 discos', '359,5 kgfm', '3.000 HP'],
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: [
+                    'Um componente indispensável para projetos de arrancada que exigem controle preciso da transferência de potência, máxima eficiência nas largadas e capacidade de suportar níveis extremos de torque.',
+                    'Produto desenvolvido exclusivamente para competição, não recomendado para utilização nas ruas.',
+                ],
+            },
+        ],
+        fechamento: 'Tecnologia de alto nível para quem busca recordes, máxima tração e performance sem limites.',
+    },
     junta: {
         nome: 'Kit Junta de Cabeçote COMPE',
         titulo: 'Kit Junta de Cabeçote COMPE em Cobre + O-Rings de Inox – Alta Performance para Honda K-Series',
@@ -306,6 +409,39 @@ const PT: Record<IdPeca, Conteudo> = {
             { tipo: 'texto', destaque: true, paragrafos: ['Tecnologia utilizada no Honda aspirado recordista mundial, com a marca de 4,659 segundos a 246 km/h nos 201 metros.'] },
         ],
         fechamento: 'MM Motorsport – Engenharia desenvolvida nas pistas.',
+    },
+    carter: {
+        nome: 'Kit Cárter Seco 3 em 1 Colloc',
+        titulo: 'Kit Cárter Seco 3 em 1 – Honda K20/K24 | 2000 HP',
+        resumo: 'Bomba de óleo, de vácuo e de combustível em um só conjunto no cárter, para até 2.000 HP.',
+        introducao: [
+            'Desenvolvido pela Colloc Bombas, este sistema de alto desempenho integra bomba de óleo, bomba de vácuo e bomba de combustível em um único conjunto acoplado ao cárter, proporcionando uma solução compacta e eficiente para motores de preparação extrema.',
+            'Projetado para aplicações de até 2.000 HP, o conjunto é indispensável para projetos que exigem máxima confiabilidade, segurança e durabilidade do motor, mesmo sob condições severas de competição.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Principais características e benefícios',
+                itens: [
+                    'Sistema integrado de lubrificação por cárter seco.',
+                    'Bomba de óleo, bomba de vácuo e bomba de combustível acopladas ao cárter.',
+                    'Maior estabilidade da pressão de óleo.',
+                    'Redução da pressão interna do cárter.',
+                    'Redução das perdas mecânicas do motor.',
+                    'Maior segurança e durabilidade dos componentes internos.',
+                    'Cárter em alumínio usinado.',
+                    'Design compacto e de alta performance.',
+                    'Desenvolvido para aplicações de até 2.000 HP.',
+                    'Compatível com motores Honda K20 e K24.',
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: ['Um produto indispensável para motores de competição de altíssima potência, desenvolvido para quem busca extrair o máximo desempenho sem abrir mão da segurança e da confiabilidade.'],
+            },
+        ],
+        fechamento: 'Tecnologia de competição para projetos sem limites.',
     },
 };
 
@@ -452,6 +588,102 @@ const EN: Record<IdPeca, Conteudo> = {
         ],
         fechamento: 'Ceramic Power – Brazilian technology, precise launches and performance proven by world records.',
     },
+    stage1: {
+        nome: 'Xtreme Series Stage 1 Clutch',
+        titulo: 'Xtreme Series Stage 1 Clutch – Up to 1,800 HP',
+        resumo: '2- or 3-disc clutch with externally adjustable preload, for drag racing, street and drift.',
+        introducao: [
+            'Developed for high-performance vehicles, the Xtreme Series Stage 1 clutch offers excellent torque capacity, strength and control, making it ideal for drag racing, street performance and drift projects.',
+            'Made from 7075-T6 billet aluminum with a 4140 steel flywheel, it delivers high mechanical strength and reliability under extreme conditions.',
+            'Its adjustable preload system lets you control clutch slip, improve traction and extend disc life. Adjustments can be made externally, without removing the transmission.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Key features and benefits',
+                itens: [
+                    'Externally adjustable preload.',
+                    'Progressive pedal engagement.',
+                    'Better control of slip at launch.',
+                    'Available in 2- and 3-disc versions.',
+                    '190 mm and 250 mm diameters.',
+                    '7075-T6 billet aluminum pressure plate.',
+                    '4140 steel flywheel.',
+                    'Sintered iron discs for drag racing.',
+                    'Ceramic discs for street performance and drift.',
+                    'Assembly weight between 10 and 25.4 kg, depending on configuration.',
+                ],
+            },
+            {
+                tipo: 'grade',
+                titulo: 'Technical specifications',
+                colunas: ['Diameter', 'Discs', 'Max torque', 'Max power'],
+                linhas: [
+                    ['190 mm', '2 discs', '103.7 kgf·m', '1,000 HP'],
+                    ['190 mm', '3 discs', '179.7 kgf·m', '1,500 HP'],
+                    ['250 mm', '2 discs', '152.1 kgf·m', '1,300 HP'],
+                    ['250 mm', '3 discs', '221.2 kgf·m', '1,800 HP'],
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: ['A high-performance solution for projects that demand maximum power-transfer efficiency, easy adjustment and durability, without giving up control behind the wheel.'],
+            },
+        ],
+        fechamento: 'High performance, precise adjustment and strength for extreme projects.',
+    },
+    stage2: {
+        nome: 'Stage 2 GEN 2 Centrifugal Clutch',
+        titulo: 'Stage 2 GEN 2 Centrifugal Clutch – Up to 3,000 HP',
+        resumo: 'Second-generation centrifugal clutch with adjustable preload, drag racing only, up to 3,000 HP.',
+        introducao: [
+            'Developed exclusively for high-performance drag racing vehicles, the Stage 2 GEN 2 centrifugal clutch offers maximum torque capacity, traction control and precise adjustment for extreme builds.',
+            'Its adjustable centrifugal system progressively increases the pressure on the discs as engine rpm rises, letting you control power transfer at launch and down the track.',
+            'Combining the centrifugal system with adjustable preload lets you match the clutch to different track conditions, power levels and vehicle characteristics.',
+            'Made from 7075-T6 billet aluminum, with a 4140 steel flywheel and sintered iron discs, it offers high mechanical strength and durability under severe racing conditions.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Key features and benefits',
+                itens: [
+                    'Second-generation (GEN 2) adjustable centrifugal system.',
+                    'Disc pressure increases progressively with rpm.',
+                    'Adjustable preload system.',
+                    'Better control of slip and traction at launch.',
+                    'External adjustment, no need to remove the transmission.',
+                    'Progressive pedal engagement.',
+                    'Available in 2- and 3-disc versions.',
+                    '190 mm and 250 mm diameters.',
+                    '7075-T6 billet aluminum pressure plate.',
+                    '4140 steel flywheel.',
+                    'High-strength sintered iron discs.',
+                    'Assembly weight between 10 and 24.5 kg, depending on configuration.',
+                ],
+            },
+            {
+                tipo: 'grade',
+                titulo: 'Technical specifications',
+                colunas: ['Diameter', 'Discs', 'Max torque', 'Max power'],
+                linhas: [
+                    ['190 mm', '2 discs', '179.7 kgf·m', '1,500 HP'],
+                    ['190 mm', '3 discs', '248.9 kgf·m', '2,000 HP'],
+                    ['250 mm', '2 discs', '248.9 kgf·m', '2,000 HP'],
+                    ['250 mm', '3 discs', '359.5 kgf·m', '3,000 HP'],
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: [
+                    'An essential component for drag racing projects that demand precise control of power transfer, maximum launch efficiency and the ability to handle extreme torque.',
+                    'Developed exclusively for racing; not recommended for street use.',
+                ],
+            },
+        ],
+        fechamento: 'Top-level technology for those chasing records, maximum traction and limitless performance.',
+    },
     junta: {
         nome: 'COMPE Head Gasket Kit',
         titulo: 'COMPE Copper Head Gasket Kit + Stainless O-Rings – High Performance for Honda K-Series',
@@ -574,6 +806,39 @@ const EN: Record<IdPeca, Conteudo> = {
             { tipo: 'texto', destaque: true, paragrafos: ['Technology used in the world-record naturally aspirated Honda, with a 4.659-second pass at 246 km/h (153 mph) over 201 meters.'] },
         ],
         fechamento: 'MM Motorsport – Engineering developed on the track.',
+    },
+    carter: {
+        nome: 'Colloc 3-in-1 Dry Sump Kit',
+        titulo: '3-in-1 Dry Sump Kit – Honda K20/K24 | 2000 HP',
+        resumo: 'Oil, vacuum and fuel pumps in a single assembly on the oil pan, for up to 2,000 HP.',
+        introducao: [
+            'Developed by Colloc Bombas, this high-performance system combines the oil pump, vacuum pump and fuel pump in a single assembly mounted to the oil pan, providing a compact and efficient solution for extreme engine builds.',
+            'Designed for applications up to 2,000 HP, the kit is essential for projects that demand maximum engine reliability, safety and durability, even under severe racing conditions.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Key features and benefits',
+                itens: [
+                    'Integrated dry sump lubrication system.',
+                    'Oil pump, vacuum pump and fuel pump mounted to the oil pan.',
+                    'More stable oil pressure.',
+                    'Lower crankcase pressure.',
+                    'Lower mechanical losses.',
+                    'Greater safety and durability of internal components.',
+                    'Machined aluminum oil pan.',
+                    'Compact, high-performance design.',
+                    'Developed for applications up to 2,000 HP.',
+                    'Compatible with Honda K20 and K24 engines.',
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: ['An essential product for very high-power racing engines, built for those who want maximum performance without giving up safety and reliability.'],
+            },
+        ],
+        fechamento: 'Racing technology for projects without limits.',
     },
 };
 
@@ -720,6 +985,102 @@ const ES: Record<IdPeca, Conteudo> = {
         ],
         fechamento: 'Ceramic Power – Tecnología brasileña, precisión en las salidas y rendimiento probado por récords mundiales.',
     },
+    stage1: {
+        nome: 'Embrague Xtreme Series Stage 1',
+        titulo: 'Embrague Xtreme Series Stage 1 – Hasta 1.800 HP',
+        resumo: 'Embrague de 2 o 3 discos con precarga ajustable desde afuera, para arrancones, calle y drift.',
+        introducao: [
+            'Desarrollado para vehículos de alto rendimiento, el embrague Xtreme Series Stage 1 ofrece excelente capacidad de transmisión de torque, resistencia y control, ideal para proyectos de arrancones, street performance y drift.',
+            'Fabricado en aluminio billet 7075-T6, con volante de acero 4140, proporciona alta resistencia mecánica y confiabilidad en condiciones extremas de uso.',
+            'Su sistema de precarga ajustable permite controlar el deslizamiento del embrague, mejorar la tracción y prolongar la vida útil de los discos. El ajuste se puede hacer desde afuera, sin necesidad de retirar la caja de cambios.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Principales características y beneficios',
+                itens: [
+                    'Precarga ajustable desde el exterior.',
+                    'Accionamiento progresivo del pedal.',
+                    'Mayor control del deslizamiento en las salidas.',
+                    'Disponible en versiones de 2 y 3 discos.',
+                    'Diámetros de 190 mm y 250 mm.',
+                    'Plato de presión en aluminio billet 7075-T6.',
+                    'Volante de acero 4140.',
+                    'Discos de hierro sinterizado para arrancones.',
+                    'Discos cerámicos para street performance y drift.',
+                    'Peso del conjunto entre 10 y 25,4 kg, según la configuración.',
+                ],
+            },
+            {
+                tipo: 'grade',
+                titulo: 'Especificaciones técnicas',
+                colunas: ['Diámetro', 'Discos', 'Torque máximo', 'Potencia máxima'],
+                linhas: [
+                    ['190 mm', '2 discos', '103,7 kgfm', '1.000 HP'],
+                    ['190 mm', '3 discos', '179,7 kgfm', '1.500 HP'],
+                    ['250 mm', '2 discos', '152,1 kgfm', '1.300 HP'],
+                    ['250 mm', '3 discos', '221,2 kgfm', '1.800 HP'],
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: ['Una solución de alto rendimiento para proyectos que exigen máxima eficiencia en la transmisión de potencia, facilidad de regulación y durabilidad, sin renunciar al control durante la conducción.'],
+            },
+        ],
+        fechamento: 'Alto rendimiento, precisión en los ajustes y resistencia para proyectos extremos.',
+    },
+    stage2: {
+        nome: 'Embrague Centrífugo Stage 2 GEN 2',
+        titulo: 'Embrague Centrífugo Stage 2 GEN 2 – Hasta 3.000 HP',
+        resumo: 'Centrífugo de segunda generación con precarga ajustable, exclusivo para arrancones, hasta 3.000 HP.',
+        introducao: [
+            'Desarrollado exclusivamente para vehículos de arrancones de alto rendimiento, el embrague centrífugo Stage 2 GEN 2 ofrece máxima capacidad de transmisión de torque, control de tracción y precisión en los ajustes para proyectos de preparación extrema.',
+            'Su sistema centrífugo ajustable aumenta progresivamente la presión sobre los discos según las revoluciones del motor, permitiendo controlar la transferencia de potencia en la salida y a lo largo de la pista.',
+            'La combinación del sistema centrífugo con la precarga ajustable permite adecuar el funcionamiento del embrague a las diferentes condiciones de pista, potencia y características del vehículo.',
+            'Fabricado en aluminio billet 7075-T6, con volante de acero 4140 y discos de hierro sinterizado, ofrece alta resistencia mecánica y durabilidad en condiciones severas de competición.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Principales características y beneficios',
+                itens: [
+                    'Sistema centrífugo ajustable de segunda generación (GEN 2).',
+                    'Aumento progresivo de la presión sobre los discos según las RPM.',
+                    'Sistema de precarga ajustable.',
+                    'Mayor control del deslizamiento y de la tracción en las salidas.',
+                    'Regulación externa, sin necesidad de retirar la caja de cambios.',
+                    'Accionamiento progresivo del pedal.',
+                    'Disponible en versiones de 2 y 3 discos.',
+                    'Diámetros de 190 mm y 250 mm.',
+                    'Plato de presión en aluminio billet 7075-T6.',
+                    'Volante de acero 4140.',
+                    'Discos de hierro sinterizado de alta resistencia.',
+                    'Peso del conjunto entre 10 y 24,5 kg, según la configuración.',
+                ],
+            },
+            {
+                tipo: 'grade',
+                titulo: 'Especificaciones técnicas',
+                colunas: ['Diámetro', 'Discos', 'Torque máximo', 'Potencia máxima'],
+                linhas: [
+                    ['190 mm', '2 discos', '179,7 kgfm', '1.500 HP'],
+                    ['190 mm', '3 discos', '248,9 kgfm', '2.000 HP'],
+                    ['250 mm', '2 discos', '248,9 kgfm', '2.000 HP'],
+                    ['250 mm', '3 discos', '359,5 kgfm', '3.000 HP'],
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: [
+                    'Un componente indispensable para proyectos de arrancones que exigen un control preciso de la transferencia de potencia, máxima eficiencia en las salidas y capacidad para soportar niveles extremos de torque.',
+                    'Producto desarrollado exclusivamente para competición, no recomendado para uso en la calle.',
+                ],
+            },
+        ],
+        fechamento: 'Tecnología de alto nivel para quienes buscan récords, máxima tracción y rendimiento sin límites.',
+    },
     junta: {
         nome: 'Kit Junta de Culata COMPE',
         titulo: 'Kit Junta de Culata COMPE de Cobre + O-Rings de Acero Inoxidable – Alto Rendimiento para Honda K-Series',
@@ -842,6 +1203,39 @@ const ES: Record<IdPeca, Conteudo> = {
             { tipo: 'texto', destaque: true, paragrafos: ['Tecnología utilizada en el Honda atmosférico récord mundial, con la marca de 4,659 segundos a 246 km/h en 201 metros.'] },
         ],
         fechamento: 'MM Motorsport – Ingeniería desarrollada en la pista.',
+    },
+    carter: {
+        nome: 'Kit Cárter Seco 3 en 1 Colloc',
+        titulo: 'Kit Cárter Seco 3 en 1 – Honda K20/K24 | 2000 HP',
+        resumo: 'Bomba de aceite, de vacío y de combustible en un solo conjunto en el cárter, para hasta 2.000 HP.',
+        introducao: [
+            'Desarrollado por Colloc Bombas, este sistema de alto rendimiento integra la bomba de aceite, la bomba de vacío y la bomba de combustible en un único conjunto acoplado al cárter, ofreciendo una solución compacta y eficiente para motores de preparación extrema.',
+            'Diseñado para aplicaciones de hasta 2.000 HP, el conjunto es indispensable para proyectos que exigen máxima confiabilidad, seguridad y durabilidad del motor, incluso en condiciones severas de competición.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Principales características y beneficios',
+                itens: [
+                    'Sistema integrado de lubricación por cárter seco.',
+                    'Bomba de aceite, bomba de vacío y bomba de combustible acopladas al cárter.',
+                    'Mayor estabilidad de la presión de aceite.',
+                    'Reducción de la presión interna del cárter.',
+                    'Reducción de las pérdidas mecánicas del motor.',
+                    'Mayor seguridad y durabilidad de los componentes internos.',
+                    'Cárter de aluminio mecanizado.',
+                    'Diseño compacto y de alto rendimiento.',
+                    'Desarrollado para aplicaciones de hasta 2.000 HP.',
+                    'Compatible con motores Honda K20 y K24.',
+                ],
+            },
+            {
+                tipo: 'texto',
+                destaque: true,
+                paragrafos: ['Un producto indispensable para motores de competición de altísima potencia, desarrollado para quienes buscan el máximo rendimiento sin renunciar a la seguridad y la confiabilidad.'],
+            },
+        ],
+        fechamento: 'Tecnología de competición para proyectos sin límites.',
     },
 };
 
