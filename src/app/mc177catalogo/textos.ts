@@ -46,7 +46,7 @@ export const TEXTOS = {
             `Olá, Malton! Vi o catálogo MC177 e gostaria de consultar preço, disponibilidade e compatibilidade da peça: ${nome}.`,
         tourChamada: 'CAMPANHA OFICIAL',
         tourTexto:
-            'Apoie a ida do Civic 177 às pistas dos Estados Unidos. A renda da camiseta oficial é revertida para a campanha. A meta de Malton é baixar para a casa dos 7 segundos nos 402 metros.',
+            'Apoie a ida do Civic 177 às pistas dos Estados Unidos. A renda da camiseta oficial é revertida para a campanha. A meta de Malton é baixar para a casa dos 7 segundos no 1/4 de milha.',
         tourAlt: 'Frente e costas da camiseta oficial USA Tour 2027',
         preco: '99,90',
         comprar: 'Comprar camiseta oficial',
@@ -95,7 +95,7 @@ export const TEXTOS = {
             `Hi, Malton! I saw the MC177 catalog and would like to ask about the price, availability and compatibility of this part: ${nome}.`,
         tourChamada: 'OFFICIAL CAMPAIGN',
         tourTexto:
-            'Help take the Civic 177 to the drag strips of the United States. Proceeds from the official t-shirt go to the campaign. Malton’s goal is to run in the 7-second range over 402 meters (1/4 mile).',
+            'Help take the Civic 177 to the drag strips of the United States. Proceeds from the official t-shirt go to the campaign. Malton’s goal is to run 7-second passes in the 1/4 mile.',
         tourAlt: 'Front and back of the official USA Tour 2027 t-shirt',
         preco: '99.90',
         comprar: 'Buy the official t-shirt',
@@ -144,7 +144,7 @@ export const TEXTOS = {
             `¡Hola, Malton! Vi el catálogo MC177 y me gustaría consultar precio, disponibilidad y compatibilidad de la pieza: ${nome}.`,
         tourChamada: 'CAMPAÑA OFICIAL',
         tourTexto:
-            'Apoya el viaje del Civic 177 a las pistas de Estados Unidos. Lo recaudado con la camiseta oficial se destina a la campaña. La meta de Malton es bajar a la franja de los 7 segundos en 402 metros.',
+            'Apoya el viaje del Civic 177 a las pistas de Estados Unidos. Lo recaudado con la camiseta oficial se destina a la campaña. La meta de Malton es bajar a la franja de los 7 segundos en 1/4 de milla.',
         tourAlt: 'Frente y espalda de la camiseta oficial USA Tour 2027',
         preco: '99,90',
         comprar: 'Comprar camiseta oficial',
