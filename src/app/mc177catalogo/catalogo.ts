@@ -31,7 +31,7 @@ export interface Peca {
     fechamento: string;
 }
 
-type IdPeca = 'bielas' | 'lockup' | 'embreagem' | 'stage1' | 'stage2' | 'junta' | 'pinos' | 'virabrequim' | 'comandos' | 'carter';
+type IdPeca = 'bielas' | 'lockup' | 'embreagem' | 'stage1' | 'stage2' | 'junta' | 'pinos' | 'virabrequim' | 'comandos' | 'carter' | 'pistao' | 'aneis';
 type Conteudo = Omit<Peca, 'id' | 'categoria' | 'imagem' | 'aPartirDe'>;
 
 // Preços "a partir de" informados pela equipe (em reais). Sem preço, o card mostra só "consulte".
@@ -39,13 +39,15 @@ const BASE: { id: IdPeca; categoria: Categoria; imagem: string; aPartirDe?: numb
     { id: 'bielas', categoria: 'Motor', imagem: '/mc177catalogo/bielas-mtr.jpg', aPartirDe: 6800 },
     { id: 'lockup', categoria: 'Embreagem', imagem: '/mc177catalogo/lockup-gen-2.jpg', aPartirDe: 4690 },
     { id: 'embreagem', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-ceramic-power.jpg' },
-    { id: 'stage1', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage1.webp' },
-    { id: 'stage2', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage2.webp' },
-    { id: 'junta', categoria: 'Motor', imagem: '/mc177catalogo/junta-compe.jpg' },
+    { id: 'stage1', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage1.webp', aPartirDe: 8700 },
+    { id: 'stage2', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage2.webp', aPartirDe: 14500 },
+    { id: 'junta', categoria: 'Motor', imagem: '/mc177catalogo/junta-compe.jpg', aPartirDe: 1800 },
     { id: 'pinos', categoria: 'Motor', imagem: '/mc177catalogo/pinos-tp1.jpg', aPartirDe: 3500 },
+    { id: 'pistao', categoria: 'Motor', imagem: '/mc177catalogo/pistao-nitrometano.webp', aPartirDe: 7800 },
+    { id: 'aneis', categoria: 'Motor', imagem: '/mc177catalogo/aneis-nitrometano.webp', aPartirDe: 850 },
     { id: 'virabrequim', categoria: 'Motor', imagem: '/mc177catalogo/virabrequim-4340.jpg', aPartirDe: 22000 },
-    { id: 'comandos', categoria: 'Motor', imagem: '/mc177catalogo/comandos-mm.jpg' },
-    { id: 'carter', categoria: 'Motor', imagem: '/mc177catalogo/carter-seco-colloc.webp' },
+    { id: 'comandos', categoria: 'Motor', imagem: '/mc177catalogo/comandos-mm.jpg', aPartirDe: 11500 },
+    { id: 'carter', categoria: 'Motor', imagem: '/mc177catalogo/carter-seco-colloc.webp', aPartirDe: 26000 },
 ];
 
 /* =========================== PORTUGUÊS =========================== */
@@ -442,6 +444,64 @@ const PT: Record<IdPeca, Conteudo> = {
             },
         ],
         fechamento: 'Tecnologia de competição para projetos sem limites.',
+    },
+    pistao: {
+        nome: 'Pistão Special Order Nitrometano',
+        titulo: 'Pistão Special Order Nitrometano – 1.500 HP',
+        resumo: 'Pistão em alumínio forjado, usinado em CNC 3D, para motores a nitrometano de até 1.500 HP.',
+        introducao: [
+            'Desenvolvido especialmente para motores de competição de altíssima performance, o pistão Special Order Nitrometano é fabricado em liga especial de alumínio forjado, projetado para suportar as extremas pressões e temperaturas de combustão em motores de até 1.500 HP utilizando nitrometano.',
+            'Usinado em CNC 3D com quinas arredondadas, possui geometria desenvolvida para minimizar pontos quentes na câmara de combustão e reduzir concentrações de tensão.',
+            'Conta com tratamento anodizado dourado para maior proteção superficial e revestimento antiatrito nas saias, contribuindo para a redução do desgaste e maior durabilidade do conjunto.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Especificações técnicas',
+                itens: [
+                    'Diâmetro: 90 mm.',
+                    'Anéis: 1,5 / 1,5 / 2,8 mm.',
+                    'Diâmetro do pino: 22 mm.',
+                    'Buttons forjados.',
+                    'Liga especial de alumínio forjado.',
+                    'Usinagem de alta precisão em CNC 3D.',
+                    'Geometria com quinas arredondadas.',
+                    'Tratamento anodizado dourado.',
+                    'Revestimento antiatrito nas saias.',
+                    'Capacidade de potência projetada: 1.500 HP.',
+                    'Aplicação: motores de competição a nitrometano.',
+                    'Fabricação especial sob encomenda (Special Order).',
+                ],
+            },
+            { tipo: 'texto', destaque: true, paragrafos: ['Desenvolvido para aplicações extremas, onde resistência mecânica, proteção térmica, confiabilidade e desempenho são indispensáveis.'] },
+        ],
+        fechamento: 'Tecnologia de competição para quem busca ultrapassar limites e quebrar recordes.',
+    },
+    aneis: {
+        nome: 'Jogo de Anéis Special Order Nitrometano',
+        titulo: 'Jogo de Anéis Special Order – Nitrometano',
+        resumo: 'Anéis de compressão e de óleo para motores a nitrometano, em 89, 89,5 e 90 mm.',
+        introducao: [
+            'Desenvolvido especialmente para motores de competição de altíssima performance, o jogo de anéis Special Order Nitrometano foi projetado para aplicações que exigem elevada resistência às extremas pressões e temperaturas de combustão.',
+            'Sua configuração proporciona eficiência na vedação dos cilindros, controle de óleo e melhor aproveitamento da pressão de combustão, contribuindo para o desempenho e a durabilidade do motor.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Especificações técnicas',
+                itens: [
+                    'Primeiro anel de compressão: 1,5 mm.',
+                    'Segundo anel de compressão: 1,5 mm.',
+                    'Anel de controle de óleo: 2,8 mm.',
+                    'Diâmetros disponíveis: 89 mm, 89,5 mm e 90 mm.',
+                    'Aplicação especial para motores a nitrometano.',
+                    'Desenvolvido para motores de competição de alta potência.',
+                    'Compatível com pistões Special Order com as respectivas medidas de canaletas.',
+                ],
+            },
+            { tipo: 'texto', destaque: true, paragrafos: ['Ideal para preparações extremas, onde a eficiência de vedação, a resistência e a confiabilidade são fundamentais.'] },
+        ],
+        fechamento: 'Tecnologia de competição desenvolvida para máxima performance nas pistas.',
     },
 };
 
@@ -840,6 +900,64 @@ const EN: Record<IdPeca, Conteudo> = {
         ],
         fechamento: 'Racing technology for projects without limits.',
     },
+    pistao: {
+        nome: 'Special Order Nitromethane Piston',
+        titulo: 'Special Order Nitromethane Piston – 1,500 HP',
+        resumo: 'Forged aluminum piston, 3D CNC machined, for nitromethane engines up to 1,500 HP.',
+        introducao: [
+            'Developed specifically for ultra-high-performance racing engines, the Special Order Nitromethane piston is made from a special forged aluminum alloy, designed to withstand the extreme combustion pressures and temperatures of engines up to 1,500 HP running nitromethane.',
+            '3D CNC machined with rounded edges, its geometry was developed to minimize hot spots in the combustion chamber and reduce stress concentrations.',
+            'It features a gold anodized treatment for greater surface protection and an anti-friction coating on the skirts, helping reduce wear and increase the durability of the assembly.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Technical specifications',
+                itens: [
+                    'Diameter: 90 mm.',
+                    'Rings: 1.5 / 1.5 / 2.8 mm.',
+                    'Pin diameter: 22 mm.',
+                    'Forged buttons.',
+                    'Special forged aluminum alloy.',
+                    'High-precision 3D CNC machining.',
+                    'Geometry with rounded edges.',
+                    'Gold anodized treatment.',
+                    'Anti-friction coating on the skirts.',
+                    'Designed power capacity: 1,500 HP.',
+                    'Application: nitromethane racing engines.',
+                    'Made to order (Special Order).',
+                ],
+            },
+            { tipo: 'texto', destaque: true, paragrafos: ['Developed for extreme applications where mechanical strength, thermal protection, reliability and performance are essential.'] },
+        ],
+        fechamento: 'Racing technology for those who push limits and break records.',
+    },
+    aneis: {
+        nome: 'Special Order Nitromethane Ring Set',
+        titulo: 'Special Order Piston Ring Set – Nitromethane',
+        resumo: 'Compression and oil rings for nitromethane engines, in 89, 89.5 and 90 mm.',
+        introducao: [
+            'Developed specifically for ultra-high-performance racing engines, the Special Order Nitromethane ring set was designed for applications that demand high resistance to extreme combustion pressures and temperatures.',
+            'Its configuration provides efficient cylinder sealing, oil control and better use of combustion pressure, contributing to engine performance and durability.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Technical specifications',
+                itens: [
+                    'First compression ring: 1.5 mm.',
+                    'Second compression ring: 1.5 mm.',
+                    'Oil control ring: 2.8 mm.',
+                    'Available diameters: 89 mm, 89.5 mm and 90 mm.',
+                    'Special application for nitromethane engines.',
+                    'Developed for high-power racing engines.',
+                    'Compatible with Special Order pistons with matching ring groove dimensions.',
+                ],
+            },
+            { tipo: 'texto', destaque: true, paragrafos: ['Ideal for extreme builds where sealing efficiency, strength and reliability are fundamental.'] },
+        ],
+        fechamento: 'Racing technology developed for maximum performance on the track.',
+    },
 };
 
 /* =========================== ESPAÑOL =========================== */
@@ -1236,6 +1354,64 @@ const ES: Record<IdPeca, Conteudo> = {
             },
         ],
         fechamento: 'Tecnología de competición para proyectos sin límites.',
+    },
+    pistao: {
+        nome: 'Pistón Special Order Nitrometano',
+        titulo: 'Pistón Special Order Nitrometano – 1.500 HP',
+        resumo: 'Pistón de aluminio forjado, mecanizado en CNC 3D, para motores a nitrometano de hasta 1.500 HP.',
+        introducao: [
+            'Desarrollado especialmente para motores de competición de altísimo rendimiento, el pistón Special Order Nitrometano se fabrica en una aleación especial de aluminio forjado, diseñada para soportar las presiones y temperaturas extremas de combustión en motores de hasta 1.500 HP con nitrometano.',
+            'Mecanizado en CNC 3D con bordes redondeados, su geometría fue desarrollada para minimizar los puntos calientes en la cámara de combustión y reducir las concentraciones de tensión.',
+            'Cuenta con tratamiento anodizado dorado para mayor protección superficial y recubrimiento antifricción en las faldas, lo que contribuye a reducir el desgaste y aumentar la durabilidad del conjunto.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Especificaciones técnicas',
+                itens: [
+                    'Diámetro: 90 mm.',
+                    'Anillos: 1,5 / 1,5 / 2,8 mm.',
+                    'Diámetro del perno: 22 mm.',
+                    'Buttons forjados.',
+                    'Aleación especial de aluminio forjado.',
+                    'Mecanizado de alta precisión en CNC 3D.',
+                    'Geometría con bordes redondeados.',
+                    'Tratamiento anodizado dorado.',
+                    'Recubrimiento antifricción en las faldas.',
+                    'Capacidad de potencia proyectada: 1.500 HP.',
+                    'Aplicación: motores de competición a nitrometano.',
+                    'Fabricación especial por encargo (Special Order).',
+                ],
+            },
+            { tipo: 'texto', destaque: true, paragrafos: ['Desarrollado para aplicaciones extremas, donde la resistencia mecánica, la protección térmica, la confiabilidad y el rendimiento son indispensables.'] },
+        ],
+        fechamento: 'Tecnología de competición para quienes buscan superar límites y romper récords.',
+    },
+    aneis: {
+        nome: 'Juego de Anillos Special Order Nitrometano',
+        titulo: 'Juego de Anillos Special Order – Nitrometano',
+        resumo: 'Anillos de compresión y de aceite para motores a nitrometano, en 89, 89,5 y 90 mm.',
+        introducao: [
+            'Desarrollado especialmente para motores de competición de altísimo rendimiento, el juego de anillos Special Order Nitrometano fue diseñado para aplicaciones que exigen una elevada resistencia a las presiones y temperaturas extremas de combustión.',
+            'Su configuración proporciona un sellado eficiente de los cilindros, control de aceite y mejor aprovechamiento de la presión de combustión, contribuyendo al rendimiento y la durabilidad del motor.',
+        ],
+        secoes: [
+            {
+                tipo: 'lista',
+                titulo: 'Especificaciones técnicas',
+                itens: [
+                    'Primer anillo de compresión: 1,5 mm.',
+                    'Segundo anillo de compresión: 1,5 mm.',
+                    'Anillo de control de aceite: 2,8 mm.',
+                    'Diámetros disponibles: 89 mm, 89,5 mm y 90 mm.',
+                    'Aplicación especial para motores a nitrometano.',
+                    'Desarrollado para motores de competición de alta potencia.',
+                    'Compatible con pistones Special Order con las medidas de ranura correspondientes.',
+                ],
+            },
+            { tipo: 'texto', destaque: true, paragrafos: ['Ideal para preparaciones extremas, donde la eficiencia de sellado, la resistencia y la confiabilidad son fundamentales.'] },
+        ],
+        fechamento: 'Tecnología de competición desarrollada para el máximo rendimiento en la pista.',
     },
 };
 
