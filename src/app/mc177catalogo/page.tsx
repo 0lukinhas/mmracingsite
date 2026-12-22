@@ -289,7 +289,7 @@ function Marcas() {
     const itens = [
         { id: 'tempo', valor: 4.659, casas: 3, unidade: 's', rotulo: t.marcas.tempo },
         { id: 'velocidade', valor: 246, casas: 0, unidade: 'km/h', rotulo: t.marcas.velocidade },
-        { id: 'distancia', valor: 201, casas: 0, unidade: 'm', rotulo: t.marcas.distancia },
+        { id: 'distancia', valor: '1/8', casas: 0, unidade: t.marcas.milha, rotulo: t.marcas.distancia },
     ];
     return (
         <div aria-label={t.marcasRotulo} className="relative overflow-hidden bg-mm-orange text-black">
@@ -318,8 +318,8 @@ function Marcas() {
                         viewport={{ once: true }}
                         transition={{ duration: 0.6, delay: i * 0.12, ease: EASE }}
                     >
-                        <strong className="block font-racing font-black italic leading-none tracking-tight text-[clamp(2rem,7vw,4.25rem)]">
-                            <Contador valor={item.valor} casas={item.casas} />
+                        <strong className="block whitespace-nowrap font-racing font-black italic leading-none tracking-tight text-[clamp(2rem,7vw,4.25rem)]">
+                            {typeof item.valor === 'number' ? <Contador valor={item.valor} casas={item.casas} /> : item.valor}
                             <small className="ml-1 font-tactical not-italic font-bold text-[0.38em] tracking-normal align-baseline">
                                 {item.unidade}
                             </small>
