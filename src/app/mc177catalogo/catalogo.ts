@@ -38,7 +38,7 @@ type Conteudo = Omit<Peca, 'id' | 'categoria' | 'imagem' | 'aPartirDe'>;
 const BASE: { id: IdPeca; categoria: Categoria; imagem: string; aPartirDe?: number }[] = [
     { id: 'bielas', categoria: 'Motor', imagem: '/mc177catalogo/bielas-mtr.jpg', aPartirDe: 6800 },
     { id: 'lockup', categoria: 'Embreagem', imagem: '/mc177catalogo/lockup-gen-2.jpg', aPartirDe: 4690 },
-    { id: 'embreagem', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-ceramic-power.jpg' },
+    { id: 'embreagem', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-ceramic-power.jpg', aPartirDe: 20300 },
     { id: 'stage1', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage1.webp', aPartirDe: 8700 },
     { id: 'stage2', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage2.webp', aPartirDe: 14500 },
     { id: 'junta', categoria: 'Motor', imagem: '/mc177catalogo/junta-compe.jpg', aPartirDe: 1800 },
@@ -147,8 +147,8 @@ const PT: Record<IdPeca, Conteudo> = {
         fechamento: 'Mais controle, mais precisão e mais consistência para extrair o máximo desempenho nas pistas.',
     },
     embreagem: {
-        nome: 'Embreagem Centrífuga Ceramic Power',
-        titulo: 'Embreagem Centrífuga Ceramic Power – Alta Performance',
+        nome: 'Embreagem Centrífuga Ceramic Power Stage 3',
+        titulo: 'Embreagem Centrífuga Ceramic Power Stage 3 – Alta Performance',
         resumo: 'Embreagem com acionamento centrífugo ajustável usada na passada de 1,151 s nos 60 pés do Civic 177.',
         chamada: 'A embreagem utilizada no Honda recordista mundial FWD All Motor, com impressionantes 1,151 segundos nos 60 pés e 4,659 segundos a 246 km/h nos 201 metros.',
         introducao: [
@@ -602,8 +602,8 @@ const EN: Record<IdPeca, Conteudo> = {
         fechamento: 'More control, more precision and more consistency to get maximum performance on the track.',
     },
     embreagem: {
-        nome: 'Ceramic Power Centrifugal Clutch',
-        titulo: 'Ceramic Power Centrifugal Clutch – High Performance',
+        nome: 'Ceramic Power Stage 3 Centrifugal Clutch',
+        titulo: 'Ceramic Power Stage 3 Centrifugal Clutch – High Performance',
         resumo: 'Adjustable centrifugal clutch used on the Civic 177’s 1.151 s 60-foot pass.',
         chamada: 'The clutch used in the FWD All Motor world-record Honda, with an impressive 1.151 seconds over 60 feet and 4.659 seconds at 246 km/h (153 mph) over 201 meters.',
         introducao: [
@@ -1057,8 +1057,8 @@ const ES: Record<IdPeca, Conteudo> = {
         fechamento: 'Más control, más precisión y más consistencia para obtener el máximo rendimiento en la pista.',
     },
     embreagem: {
-        nome: 'Embrague Centrífugo Ceramic Power',
-        titulo: 'Embrague Centrífugo Ceramic Power – Alto Rendimiento',
+        nome: 'Embrague Centrífugo Ceramic Power Stage 3',
+        titulo: 'Embrague Centrífugo Ceramic Power Stage 3 – Alto Rendimiento',
         resumo: 'Embrague de accionamiento centrífugo ajustable utilizado en la pasada de 1,151 s en los 60 pies del Civic 177.',
         chamada: 'El embrague utilizado en el Honda récord mundial FWD All Motor, con impresionantes 1,151 segundos en los 60 pies y 4,659 segundos a 246 km/h en 201 metros.',
         introducao: [
