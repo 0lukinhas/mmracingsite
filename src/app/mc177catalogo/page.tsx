@@ -494,6 +494,7 @@ function Preco({ peca, grande = false }: { peca: Peca; grande?: boolean }) {
                         <span className="text-[0.6em] mr-0.5">R$</span>
                         {valor}
                     </span>
+                    {peca.jogo && <span className="font-tactical font-semibold text-[0.8rem] text-white/80">{t.jogoCompleto}</span>}
                 </p>
             ) : (
                 <p className="font-tactical font-bold uppercase tracking-wider text-[0.8rem] text-white/80">{t.sobConsulta}</p>

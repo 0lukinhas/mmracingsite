@@ -18,6 +18,8 @@ export interface Peca {
     imagem: string;
     /** Preço de referência em reais, exibido como "a partir de" */
     aPartirDe?: number;
+    /** Vendida em jogo: o preço cobre o jogo completo para o motor. */
+    jogo?: boolean;
     /** Nome curto exibido no card */
     nome: string;
     /** Título completo exibido na ficha */
@@ -32,21 +34,21 @@ export interface Peca {
 }
 
 type IdPeca = 'bielas' | 'lockup' | 'embreagem' | 'stage1' | 'stage2' | 'junta' | 'pinos' | 'virabrequim' | 'comandos' | 'carter' | 'pistao' | 'aneis';
-type Conteudo = Omit<Peca, 'id' | 'categoria' | 'imagem' | 'aPartirDe'>;
+type Conteudo = Omit<Peca, 'id' | 'categoria' | 'imagem' | 'aPartirDe' | 'jogo'>;
 
 // Preços "a partir de" informados pela equipe (em reais). Sem preço, o card mostra só "consulte".
-const BASE: { id: IdPeca; categoria: Categoria; imagem: string; aPartirDe?: number }[] = [
-    { id: 'bielas', categoria: 'Motor', imagem: '/mc177catalogo/bielas-mtr.jpg', aPartirDe: 6800 },
+const BASE: { id: IdPeca; categoria: Categoria; imagem: string; aPartirDe?: number; jogo?: boolean }[] = [
+    { id: 'bielas', categoria: 'Motor', imagem: '/mc177catalogo/bielas-mtr.jpg', aPartirDe: 6800, jogo: true },
     { id: 'lockup', categoria: 'Embreagem', imagem: '/mc177catalogo/lockup-gen-2.jpg', aPartirDe: 4690 },
     { id: 'embreagem', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-ceramic-power.jpg', aPartirDe: 20300 },
     { id: 'stage1', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage1.webp', aPartirDe: 8700 },
     { id: 'stage2', categoria: 'Embreagem', imagem: '/mc177catalogo/embreagem-xtreme-stage2.webp', aPartirDe: 14500 },
     { id: 'junta', categoria: 'Motor', imagem: '/mc177catalogo/junta-compe.jpg', aPartirDe: 1800 },
-    { id: 'pinos', categoria: 'Motor', imagem: '/mc177catalogo/pinos-tp1.jpg', aPartirDe: 3500 },
-    { id: 'pistao', categoria: 'Motor', imagem: '/mc177catalogo/pistao-nitrometano.webp', aPartirDe: 7800 },
-    { id: 'aneis', categoria: 'Motor', imagem: '/mc177catalogo/aneis-nitrometano.webp', aPartirDe: 850 },
+    { id: 'pinos', categoria: 'Motor', imagem: '/mc177catalogo/pinos-tp1.jpg', aPartirDe: 3500, jogo: true },
+    { id: 'pistao', categoria: 'Motor', imagem: '/mc177catalogo/pistao-nitrometano.webp', aPartirDe: 7800, jogo: true },
+    { id: 'aneis', categoria: 'Motor', imagem: '/mc177catalogo/aneis-nitrometano.webp', aPartirDe: 850, jogo: true },
     { id: 'virabrequim', categoria: 'Motor', imagem: '/mc177catalogo/virabrequim-4340.jpg', aPartirDe: 22000 },
-    { id: 'comandos', categoria: 'Motor', imagem: '/mc177catalogo/comandos-mm.jpg', aPartirDe: 11500 },
+    { id: 'comandos', categoria: 'Motor', imagem: '/mc177catalogo/comandos-mm.jpg', aPartirDe: 11500, jogo: true },
     { id: 'carter', categoria: 'Motor', imagem: '/mc177catalogo/carter-seco-colloc.webp', aPartirDe: 26000 },
 ];
 
